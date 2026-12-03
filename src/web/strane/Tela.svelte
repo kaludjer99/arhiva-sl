@@ -40,7 +40,7 @@
 </div>
 
 <style>
-  .mreza { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0.9rem; margin-top: 1rem; }
+  .mreza { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 0.9rem; margin-top: 1rem; }
   .naziv { font-family: var(--serif); font-size: 1.1rem; font-weight: 500; color: var(--osnova); text-decoration: none; }
   .naziv:hover { text-decoration: underline; }
   .kartica p { margin: 0.5rem 0 0; font-size: 0.92rem; }

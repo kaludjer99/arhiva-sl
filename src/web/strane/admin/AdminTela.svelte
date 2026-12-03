@@ -72,7 +72,7 @@
 </div>
 
 <style>
-  .tela { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 1rem; margin-top: 1rem; }
+  .tela { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); gap: 1rem; margin-top: 1rem; }
   h2 { margin: 0; font-size: 1.1rem; }
   .clanovi { list-style: none; padding: 0; margin: 0.7rem 0; }
   .clanovi li { padding: 0.3rem 0; border-bottom: 1px solid var(--linija); gap: 0.5rem; flex-wrap: nowrap; }

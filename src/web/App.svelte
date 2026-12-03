@@ -20,6 +20,7 @@
   import Posta from './strane/Posta.svelte';
   import Profil from './strane/Profil.svelte';
   import Provera from './strane/Provera.svelte';
+  import Kacenje from './strane/Kacenje.svelte';
   import Log from './strane/Log.svelte';
   import Integritet from './strane/Integritet.svelte';
   import AdminPocetna from './strane/admin/AdminPocetna.svelte';
@@ -59,6 +60,7 @@
     ['/sednica/:id', Sednica],
     ['/dokument/:id', Dokument],
     ['/pretraga', Pretraga],
+    ['/kaci', Kacenje],
   ];
 
   const izbor = $derived.by(() => {

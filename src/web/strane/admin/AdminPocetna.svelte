@@ -9,6 +9,13 @@
   const ucitaj = () => api.get<any>('/admin/pregled').then((r) => (p = r)).catch((g) => (greska = g.message));
   ucitaj();
 
+  let resetujem = $state(false);
+  async function demoReset() {
+    if (!confirm(t('Вратити демо на почетно стање? Све измене посетилаца (потврде, закључавања, прегледи, лог од почетка демоа) нестају. Ваша пријава остаје.'))) return;
+    resetujem = true;
+    try { await api.post('/admin/demo-reset'); location.reload(); } catch (g: any) { greska = g.message; resetujem = false; }
+  }
+
   async function resi(id: number) {
     await api.post(`/admin/upozorenja/${id}/resi`);
     ucitaj();
@@ -67,6 +74,12 @@
           {#if p.sidrenje}{t('Последње сидрење')}: {datum(p.sidrenje.datum)}, {t('до записа')} #{p.sidrenje.log_id}{#if p.sidrenje.simulirano} ({t('симулирано')}){/if}.{/if}
         </p>
         <a class="dugme" href="/integritet"><Ikona ime="integritet" /> {t('Провери цео ланац')}</a>
+
+        {#if p.demo}
+          <h2 class="red"><Ikona ime="osvezi" velicina={20} /> {t('Демо подаци')}</h2>
+          <p class="sitno">{t('Демо се враћа на почетно стање сваке ноћи у 2 сата.')} {#if p.poslednji_reset}{t('Последњи ресет')}: {datumVreme(p.poslednji_reset)}.{/if}</p>
+          <button class="opasno" onclick={demoReset} disabled={resetujem}><Ikona ime="osvezi" /> {resetujem ? t('Враћам…') : t('Врати демо на почетно стање')}</button>
+        {/if}
       </section>
 
       <section>
@@ -89,7 +102,7 @@
 </div>
 
 <style>
-  .plocice { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.7rem; margin: 1.2rem 0 1.5rem; }
+  .plocice { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr)); gap: 0.7rem; margin: 1.2rem 0 1.5rem; }
   .plocica { display: flex; flex-direction: column; gap: 0.2rem; text-decoration: none; color: var(--tekst); padding: 0.9rem 1rem; }
   .plocica:hover { border-color: var(--akcent); }
   .plocica :global(.ikona) { color: var(--akcent); }

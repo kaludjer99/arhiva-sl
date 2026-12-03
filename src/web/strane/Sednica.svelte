@@ -126,11 +126,11 @@
 
 <style>
   h2 { margin-top: 2rem; }
-  .podaci { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.9rem 1.5rem; margin: 1.2rem 0 0; }
+  .podaci { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 0.9rem 1.5rem; margin: 1.2rem 0 0; }
   .podaci dt { font-size: 0.8rem; color: var(--tekst-2); }
   .podaci dd { margin: 0; }
   .podaci .ceo { grid-column: 1 / -1; }
-  .dokumenti { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 0.7rem; }
+  .dokumenti { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 0.7rem; }
   .dok { display: flex; gap: 0.9rem; text-decoration: none; color: var(--tekst); padding: 0.8rem; }
   .dok:hover { border-color: var(--akcent); }
   .dok .broj { font-family: var(--serif); color: var(--osnova-2); font-size: 0.88rem; }

@@ -110,24 +110,24 @@
     {/if}
 
     {#if d.povucen}
-      <p class="traka crvena"><Ikona ime="povuceno" velicina={14} /> <strong>{t('Повучено')} {datum(d.povucen_vreme)}.</strong> {d.povucen_razlog}</p>
+      <p class="traka crvena"><Ikona ime="povuceno" velicina={14} /> <strong>{t('Повучено')} {datum(d.povucen_vreme)}</strong> {d.povucen_razlog}</p>
     {/if}
 
     {#if d.cenzura}
       {@const cz = d.cenzura}
       <section class="kartica cenzura">
         {#if cz.otkriveno === 'potpuno'}
-          <p><strong><Ikona ime="kvacica" velicina={14} /> {t('Цензура је истекла')} {datum(cz.isteklo)}.</strong> {t('Документ је сада видљив у целости.')}</p>
+          <p><strong><Ikona ime="kvacica" velicina={14} /> {t('Цензура је истекла')} {datum(cz.isteklo)}</strong> {t('Документ је сада видљив у целости.')}</p>
         {:else if cz.vidim === 'original_kacilac'}
-          <p><strong><Ikona ime="katanac" velicina={14} /> {t('Видите оригинал јер сте ви окачили документ.')}</strong> {t('Остали чланови виде цензурисану верзију до')} {datum(cz.cenzurisanoDo)}.</p>
+          <p><strong><Ikona ime="katanac" velicina={14} /> {t('Видите оригинал јер сте ви окачили документ.')}</strong> {t('Остали чланови виде цензурисану верзију до')} {datum(cz.cenzurisanoDo)}</p>
         {:else}
-          <p><strong><Ikona ime="katanac" velicina={14} /> {t('Делови документа су цензурисани до')} {datum(cz.cenzurisanoDo)}.</strong>
+          <p><strong><Ikona ime="katanac" velicina={14} /> {t('Делови документа су цензурисани до')} {datum(cz.cenzurisanoDo)}</strong>
             {#if cz.otkriveno === 'delimicno'}{t('Део је већ откривен.')}{/if}
-            {#if cz.sledeciRok && cz.sledeciRok !== cz.cenzurisanoDo}{t('Следеће откривање')}: {datum(cz.sledeciRok)}.{/if}
+            {#if cz.sledeciRok && cz.sledeciRok !== cz.cenzurisanoDo}{t('Следеће откривање')}: {datum(cz.sledeciRok)}{/if}
             {t('Цензурисане делове види само особа која је окачила документ.')}</p>
         {/if}
         {#if cz.brojPromenaRoka > 0}
-          <p class="sitno">{t('Рок је мењан')} {cz.brojPromenaRoka} {t(cz.brojPromenaRoka === 1 ? 'пут' : 'пута')}{#if cz.produzen} ({t('продужен')} {cz.produzen}×{#if cz.skracen}, {t('скраћен')} {cz.skracen}×{/if}){:else if cz.skracen} ({t('скраћен')} {cz.skracen}×){/if}, {t('последњи пут')} {datum(cz.poslednjaPromenaRoka)}.</p>
+          <p class="sitno">{t('Рок је мењан')} {cz.brojPromenaRoka} {t(cz.brojPromenaRoka === 1 ? 'пут' : 'пута')}{#if cz.produzen}{' '}({t('продужен')} {cz.produzen}×{#if cz.skracen}, {t('скраћен')} {cz.skracen}×{/if}){:else if cz.skracen}{' '}({t('скраћен')} {cz.skracen}×){/if}, {t('последњи пут')} {datum(cz.poslednjaPromenaRoka)}</p>
         {/if}
         {#if cz.delovi}
           <table>
@@ -222,7 +222,7 @@
   .cenzura { border-color: #e2d2ad; background: var(--akcent-svetao); margin-bottom: 1rem; }
   .cenzura p { margin: 0 0 0.5rem; }
   .cenzura table { margin: 0.6rem 0; background: var(--povrsina); }
-  .podaci { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.9rem 1.5rem; margin: 0; }
+  .podaci { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 0.9rem 1.5rem; margin: 0; }
   .podaci dt { font-size: 0.8rem; color: var(--tekst-2); }
   .podaci dd { margin: 0; }
   .podaci .ceo { grid-column: 1 / -1; }

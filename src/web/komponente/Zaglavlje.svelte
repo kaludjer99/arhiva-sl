@@ -31,6 +31,7 @@
       : [
           ['/tela', 'Тела', 'tela'],
           ['/pretraga', 'Претрага', 'pretraga'],
+          ...(sesija.ja?.tela.length ? [['/kaci', 'Окачи', 'dodaj'] as Stavka] : []),
           ['/provera', 'Провери документ', 'proveri_dokument'],
           ['/posta', 'Пошта', 'posta'],
         ],
@@ -57,6 +58,7 @@
         <Ikona ime="korisnik" velicina={17} />
         <span class="natpis">{sesija.ja?.korisnik.ime} {sesija.ja?.korisnik.prezime}{#if jeAdmin()}{' · '}{t('Админ')}{/if}</span>
       </a>
+      <button class="samo-mobilni odjava-meni" onclick={odjava}><Ikona ime="odjava" velicina={17} /> <span class="natpis">{t('Одјава')}</span></button>
     </nav>
     <div class="razmak"></div>
     <div class="desno">
@@ -73,7 +75,7 @@
           </span>
         </a>
       {/if}
-      <button class="ikonica" onclick={odjava} title={t('Одјава')} aria-label={t('Одјава')}><Ikona ime="odjava" velicina={18} /></button>
+      <button class="ikonica odjava" onclick={odjava} title={t('Одјава')} aria-label={t('Одјава')}><Ikona ime="odjava" velicina={18} /></button>
       <button class="ikonica hamburger" onclick={() => (meni = !meni)} aria-label={t('Мени')} aria-expanded={meni}><Ikona ime="meni" velicina={20} /></button>
     </div>
   </div>
@@ -126,7 +128,11 @@
     nav .natpis, header.admin nav .natpis { display: inline; }
     nav a.aktivna { box-shadow: inset 3px 0 0 #c9a85a; border-radius: 0; }
     .hamburger { display: inline-grid; }
-    .ja, .admin-napomena { display: none; }
+    .ja, .admin-napomena, .odjava { display: none; }
+    .razmak { display: none; }
+    .desno { margin-left: auto; }
+    .odjava-meni { justify-content: flex-start; gap: 0.45rem; border: none; background: transparent; color: #c7ccd5; padding: 0.6rem 0.7rem; font-weight: 400; }
+    nav.otvoren .odjava-meni { display: inline-flex !important; border-top: none; margin-top: 0; padding-top: 0.6rem; }
     nav.otvoren .samo-mobilni { display: inline-flex !important; border-top: 1px solid #3a4860; margin-top: 0.3rem; padding-top: 0.7rem; }
     .ikonica { width: 34px; height: 34px; }
     .desno { gap: 0.3rem; }

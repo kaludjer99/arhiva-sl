@@ -1,4 +1,9 @@
-export { datum, datumVreme } from '../../core/pomocno';
+import { datumVreme as dv } from '../../core/pomocno';
+import { podesavanja } from './pismo.svelte';
+export { datum } from '../../core/pomocno';
+
+/** 3.12.2026. у 14:05 (veznik po izabranom pismu). */
+export const datumVreme = (iso: string | null | undefined) => dv(iso, podesavanja.pismo === 'lat' ? 'u' : 'у');
 
 export const TIP: Record<string, string> = {
   zapisnik: 'Записник',

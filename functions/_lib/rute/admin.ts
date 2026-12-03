@@ -9,6 +9,7 @@ import { upisiLog } from '../log';
 import { DemoPosta, telo as teloMejla, zvonce } from '../obavestenja';
 import { prijavljen, samoAdmin } from '../sesija';
 import { Greska, type App } from '../tipovi';
+import { resetuj } from '../demo/reset';
 
 export const admin = new Hono<App>();
 admin.use('/admin/*', prijavljen, samoAdmin);
@@ -18,7 +19,7 @@ const imeJa = (ja: { ime: string; prezime: string }) => `${ja.ime} ${ja.prezime}
 admin.get('/admin/pregled', async (c) => {
   const db = c.env.DB;
   const danas = pre(DAN);
-  const [brojevi, upozorenja, poslednji, sidrenje] = await db.batch([
+  const [brojevi, upozorenja, poslednji, sidrenje, reset] = await db.batch([
     db.prepare(`SELECT
       (SELECT COUNT(*) FROM korisnik WHERE uloga = 'korisnik' AND aktivan = 1) AS korisnici,
       (SELECT COUNT(*) FROM korisnik WHERE zakljucan = 1) AS zakljucani,
@@ -31,12 +32,15 @@ admin.get('/admin/pregled', async (c) => {
     db.prepare(`SELECT u.id, u.vrsta, u.opis, u.vreme, u.korisnik_id, k.ime || ' ' || k.prezime AS korisnik FROM upozorenje u LEFT JOIN korisnik k ON k.id = u.korisnik_id WHERE u.reseno = 0 ORDER BY u.vreme DESC LIMIT 10`),
     db.prepare(`SELECT l.id, l.vreme, l.akcija, l.dokument_broj, l.zemlja, k.ime || ' ' || k.prezime AS korisnik, t.oznaka AS telo FROM log l LEFT JOIN korisnik k ON k.id = l.korisnik_id LEFT JOIN telo t ON t.id = l.telo_id ORDER BY l.id DESC LIMIT 12`),
     db.prepare('SELECT datum, log_id, simulirano FROM sidrenje ORDER BY id DESC LIMIT 1'),
+    db.prepare("SELECT vrednost FROM demo_stanje WHERE kljuc = 'poslednji_reset'"),
   ]);
   return c.json({
     brojevi: (brojevi.results as unknown[])[0],
     upozorenja: upozorenja.results,
     poslednji: poslednji.results,
     sidrenje: (sidrenje.results as unknown[])[0] ?? null,
+    poslednji_reset: (reset.results as { vrednost: string }[])[0]?.vrednost ?? null,
+    demo: c.env.DEMO_REZIM === 'da',
   });
 });
 
@@ -208,4 +212,12 @@ admin.post('/admin/izvor', async (c) => {
     korisnik: { id: p.korisnik_id, ime: `${p.ime} ${p.prezime}`, email: p.email },
     dokument: { id: p.dokument_id, broj: p.broj, tip: p.tip, telo: p.telo, verzija: p.verzija },
   });
+});
+
+// ---------------------------------------------------------------- demo reset
+/** PROTOTIP: ručni reset demo podataka (isto što i noćni). Ne postoji u produkciji. */
+admin.post('/admin/demo-reset', async (c) => {
+  if (c.env.DEMO_REZIM !== 'da') throw new Greska(404, 'Nepostojeća adresa.');
+  const ok = await resetuj(c.env.DB, meta(c), 'rucni', c.get('ja').id);
+  return c.json({ ok });
 });

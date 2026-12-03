@@ -40,7 +40,7 @@
     {/if}
   {:else}
     <h2 class="red"><Ikona ime="sat" velicina={20} /> {t('Чека потврду другог члана')}</h2>
-    <p class="sitno">{t('Окачио/ла')} {sednica.okacio.ime}, {datum(sednica.okaceno)}. {t('Бројеви одлука додељују се тек при објави.')}</p>
+    <p class="sitno">{t('Окачио/ла')} {sednica.okacio.ime}, {datum(sednica.okaceno)} {t('Бројеви одлука додељују се тек при објави.')}</p>
     {#if potvrda.moze}
       <label class="red cek">
         <input type="checkbox" bind:checked={provereno} />

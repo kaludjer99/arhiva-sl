@@ -83,7 +83,7 @@
 
 <style>
   .zaglavlje { align-items: flex-start; margin-bottom: 1.5rem; }
-  .mreza { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0.9rem; margin-bottom: 1.5rem; }
+  .mreza { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 0.9rem; margin-bottom: 1.5rem; }
   .nalog { display: flex; flex-direction: column; align-items: stretch; gap: 0.35rem; text-align: left; font-weight: 400; padding: 1rem 1.1rem; }
   .nalog:hover:not(:disabled) { border-color: var(--akcent); }
   .opis { font-size: 0.9rem; color: var(--tekst); }

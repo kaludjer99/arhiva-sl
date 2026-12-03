@@ -37,7 +37,7 @@
       ondragover={(e) => { e.preventDefault(); prevlacenje = true; }} ondragleave={() => (prevlacenje = false)}
       ondrop={(e) => { e.preventDefault(); prevlacenje = false; izaberi(e.dataTransfer?.files[0]); }}>
       <input type="file" accept=".pdf,.docx,image/*" onchange={(e) => izaberi((e.currentTarget as HTMLInputElement).files?.[0])} />
-      <Ikona ime="preuzmi" velicina={28} />
+      <Ikona ime="otpremi" velicina={28} />
       <strong>{citam ? t('Читам фајл…') : t('Превуците фајл овде или кликните да изаберете')}</strong>
       <span class="sitno">{t('PDF, Word или фотографија са QR кодом. Фајл не напушта ваш рачунар: шаље се само његов отисак (SHA-256).')}</span>
     </label>

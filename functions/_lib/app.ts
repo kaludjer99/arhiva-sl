@@ -11,6 +11,7 @@ import { obavestenja } from './rute/obavestenja';
 import { admin } from './rute/admin';
 import { log } from './rute/log';
 import { provera } from './rute/provera';
+import { lenjiReset } from './demo/reset';
 
 export const app = new Hono<App>().basePath('/api');
 
@@ -26,6 +27,9 @@ app.use('*', async (c, next) => {
   c.header('Referrer-Policy', 'no-referrer');
   c.header('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
 });
+
+// PROTOTIP: noćni reset demo podataka pri prvom zahtevu posle 02:00 (Pages nema Cron).
+app.use('*', lenjiReset);
 
 app.route('/demo', demo);
 

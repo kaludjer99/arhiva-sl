@@ -28,6 +28,7 @@
       {#if !jeAdmin()}
         {#if p.ja_clan}
           <span class="oznaka zelena"><Ikona ime="kvacica" velicina={12} /> {t('Члан сте: тело пратите увек')}</span>
+          <a class="dugme glavno" href="/kaci"><Ikona ime="dodaj" velicina={14} /> {t('Окачи')}</a>
         {:else}
           <button onclick={prati} aria-pressed={p.pratim}><Ikona ime="zvono" velicina={14} /> {p.pratim ? t('Пратите ово тело') : t('Прати')}</button>
         {/if}
