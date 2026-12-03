@@ -46,6 +46,8 @@ CREATE TABLE clanstvo (
 );
 CREATE INDEX clanstvo_korisnik ON clanstvo(korisnik_id);
 CREATE INDEX clanstvo_telo ON clanstvo(telo_id);
+-- Korisnik je u najviše jednom telu u isto vreme (istorija ranijih članstava ostaje).
+CREATE UNIQUE INDEX clanstvo_jedno_telo ON clanstvo(korisnik_id) WHERE do IS NULL;
 
 -- Praćenje tela koja korisnik nije član (svoje telo se prati uvek, ne upisuje se ovde).
 CREATE TABLE pracenje (

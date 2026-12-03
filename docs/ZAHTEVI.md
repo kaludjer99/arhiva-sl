@@ -25,6 +25,8 @@ Izvor: master prompt korisnika. Ovde je sažet radi lakšeg rada; u slučaju sum
 Puno ime, kratka oznaka (KOORD, PLEN), opis, datum osnivanja, status aktivno/ugašeno (arhiva ostaje vidljiva). Pravi samo admin.
 
 ## Model
+Korisnik je član najviše jednog tela u isto vreme (baza to sprečava jedinstvenim indeksom nad aktivnim članstvom; istorija ranijih članstava ostaje).
+
 Telo → Sednica → Zapisnik, Tačke (→ Glasanja → Odluka), Prilozi. Dokument može i van sednice.
 - Tačka: redni broj, naziv, opis (opciono), vrsta (informativna/diskusija/odlučivanje), 0..n glasanja; tačke bez glasanja bez praznih polja.
 - Sednica: telo, redni broj u godini, datum i vreme, mesto/online, prisutni na početku, predsedavajući, zapisničar; status nacrt → čeka potvrdu → objavljena.
@@ -76,7 +78,7 @@ Zajednička `DEMO_PASSWORD` (ograničenje pokušaja po IP-ju), zatim spisak demo
 Ozbiljno, institucionalno. Tamnoplava/grafitna, toplo bela pozadina, jedna prigušena akcentna (tamnozlatna ili bordo). Zelena samo verodostojnost i potvrde, žuta upozorenja, crvena kritično. IBM Plex Sans (tekst) i IBM Plex Serif (naslovi, brojevi odluka), lokalno. Mnogo praznog prostora, čiste tabele, bez senki i gradijenata. Prilagođeno telefonu, prvo računar.
 
 ## Demo podaci
-6 tela (Plenum, Koordinacija, Pravna komisija, Komisija za obuke, Medijski tim, Finansijska komisija), oko 30 korisnika, 2 admina, članstvo u više tela, deaktiviran nalog, promena članstva; 12 do 15 sednica kroz mesece; tačke sa i bez glasanja; više glasanja po sednici, poimenično, odbijeno, gost; odluke sa vezama menja i van snage; cenzura: budući rok, istekla, dva roka, produžen dva puta; dve verzije sa razlogom; povučen dokument; potvrda čitanja sa mešanim statusima; dve sednice na potvrdi; otvorena i rešena prijava neslaganja; nekoliko hiljada zapisa loga sa upozorenjima; dnevna sidrenja; ćirilični PDF-ovi (zaglavlje, broj, datum, tačke, glasanje, potpisi), jedan Word prilog, jedna slika. Sve izmišljeno.
+5 tela (Izvršni odbor, prošireni sastav; Izvršni odbor, stalni sastav; Nadzorni odbor; Programska grupa; Sekretarijat; svaki korisnik u jednom), oko 30 korisnika, 2 admina, članstvo u više tela, deaktiviran nalog, promena članstva; 12 do 15 sednica kroz mesece; tačke sa i bez glasanja; više glasanja po sednici, poimenično, odbijeno, gost; odluke sa vezama menja i van snage; cenzura: budući rok, istekla, dva roka, produžen dva puta; dve verzije sa razlogom; povučen dokument; potvrda čitanja sa mešanim statusima; dve sednice na potvrdi; otvorena i rešena prijava neslaganja; nekoliko hiljada zapisa loga sa upozorenjima; dnevna sidrenja; ćirilični PDF-ovi (zaglavlje, broj, datum, tačke, glasanje, potpisi), jedan Word prilog, jedna slika. Sve izmišljeno.
 
 ## Kontrolna lista prihvatanja
 - Admin nijednim API pozivom ne dobija sadržaj, tekst, sličicu ni naslov.

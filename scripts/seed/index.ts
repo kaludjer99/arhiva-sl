@@ -64,6 +64,11 @@ for (const k of KORISNICI) {
     });
   }
 }
+// Pravilo: niko nije član više od jednog tela u isto vreme.
+for (const k of KORISNICI) {
+  const t = k.tela.map((c) => ({ od: c.od.length === 10 ? c.od + 'T09:00:00Z' : c.od, do: c.do ?? '9999' })).sort((a, b) => a.od.localeCompare(b.od));
+  for (let i = 1; i < t.length; i++) if (t[i].od < t[i - 1].do) throw new Error(`Korisnik ${k.id} je u više tela istovremeno.`);
+}
 const clanovi = (oznaka: string, kada: string) =>
   KORISNICI.filter((k) => k.tela.some((t) => t.oznaka === oznaka && (t.od.length === 10 ? t.od + 'T09:00:00Z' : t.od) <= kada && (!t.do || t.do > kada))).map((k) => k.id);
 
@@ -510,17 +515,17 @@ function obavestenjaIDogadjaji() {
   dog({ vreme: '2026-11-20T00:00:00Z', korisnik_id: null, akcija: 'cenzura_istekla', telo_id: teloPo.IOS.id, dokument_id: kontakti.id, dokument_broj: kontakti.broj, verzija: 1, podaci: { otkriveno: 'original' } });
   for (const cl of clanovi('IOS', '2026-11-20T00:00:00Z')) zvonce(cl, 'cenzura_istekla', `Истекла цензура: документ ${kontakti.broj} је сада видљив у целости.`, `/dokument/${kontakti.id}`, '2026-11-20T00:00:00Z', 1);
   const incident = dokPoKljucu['incident'];
-  dog({ vreme: '2026-11-01T00:00:00Z', korisnik_id: null, akcija: 'cenzura_istekla', telo_id: teloPo.PG.id, dokument_id: incident.id, dokument_broj: incident.broj, verzija: 1, podaci: { otkriveno: 'delimicno', deo: 'Имена сведока' } });
-  for (const cl of clanovi('PG', '2026-11-01T00:00:00Z')) zvonce(cl, 'cenzura_istekla', `Делимично откривен документ ${incident.broj}.`, `/dokument/${incident.id}`, '2026-11-01T00:00:00Z', 1);
+  dog({ vreme: '2026-11-01T00:00:00Z', korisnik_id: null, akcija: 'cenzura_istekla', telo_id: teloPo.NO.id, dokument_id: incident.id, dokument_broj: incident.broj, verzija: 1, podaci: { otkriveno: 'delimicno', deo: 'Имена сведока' } });
+  for (const cl of clanovi('NO', '2026-11-01T00:00:00Z')) zvonce(cl, 'cenzura_istekla', `Делимично откривен документ ${incident.broj}.`, `/dokument/${incident.id}`, '2026-11-01T00:00:00Z', 1);
 
   // Neslaganja
   const plen3 = sednicaPoKljucu('plen3');
   const n1v = '2026-11-25T19:12:00Z';
-  dodaj('neslaganje', { id: id('neslaganje'), objekat: 'sednica', objekat_id: plen3._id, korisnik_id: 4, opis: 'Код гласања о гласању на даљину унето је 25 присутних, а у записнику пише да је троје чланова отишло после друге тачке, па је присутно било 22.', vreme: n1v, status: 'otvorena', resio_id: null, reseno: null, napomena: null });
+  dodaj('neslaganje', { id: id('neslaganje'), objekat: 'sednica', objekat_id: plen3._id, korisnik_id: 4, opis: 'Код гласања о гласању на даљину унето је 7 присутних, а у записнику пише да је двоје чланова отишло после друге тачке, па је присутно било 5.', vreme: n1v, status: 'otvorena', resio_id: null, reseno: null, napomena: null });
   dog({ vreme: n1v, korisnik_id: 4, akcija: 'prijava_neslaganja', telo_id: teloPo.IOP.id, podaci: { objekat: 'sednica', sednica: '3/2026' } });
   for (const k2 of [plen3.okacio, plen3.potvrdio!]) {
     zvonce(k2, 'neslaganje', 'Пријављено неслагање унетих података за седницу проширеног Извршног одбора 3/2026.', `/sednica/${plen3._id}`, n1v);
-    posta(k2, 'Arhiva-SL: prijavljeno neslaganje podataka', ['Za sednicu tela Plenum (3/2026), koju ste okačili ili potvrdili, prijavljeno je neslaganje unetih podataka.', '', '[Otvori Arhivu-SL]'], n1v, 'neslaganje');
+    posta(k2, 'Arhiva-SL: prijavljeno neslaganje podataka', ['Za sednicu tela Izvršni odbor, prošireni sastav (3/2026), koju ste okačili ili potvrdili, prijavljeno je neslaganje unetih podataka.', '', '[Otvori Arhivu-SL]'], n1v, 'neslaganje');
   }
   const budzet = dokPoKljucu['budzet-koord'];
   const n2v = '2026-09-22T17:40:00Z';
@@ -543,7 +548,7 @@ function obavestenjaIDogadjaji() {
   upozorenje('neuspesne_prijave', 'Шест неуспешних пријава за 15 минута.', 30, '2026-11-29T21:20:00Z');
   dog({ vreme: '2026-11-30T08:15:00Z', korisnik_id: 32, akcija: 'nalog_zakljucan', podaci: { korisnik: imePrezime(30), razlog: 'Сумња на покушај неовлашћеног приступа.' } });
   zvonce(30, 'zakljucan', 'Ваш налог је закључан. Откључати га може само админ.', null, '2026-11-30T08:15:00Z');
-  posta(30, 'Arhiva-SL: vaš nalog je zaključan', ['Vaš nalog u Arhivi-SL je zaključan i sve sesije su prekinute.', 'Otključati ga može samo admin. Ako niste vi tražili zaključavanje, javite se Koordinaciji.'], '2026-11-30T08:15:00Z', 'zakljucan');
+  posta(30, 'Arhiva-SL: vaš nalog je zaključan', ['Vaš nalog u Arhivi-SL je zaključan i sve sesije su prekinute.', 'Otključati ga može samo admin. Ako niste vi tražili zaključavanje, javite se stalnom sastavu Izvršnog odbora.'], '2026-11-30T08:15:00Z', 'zakljucan');
 
   // Utvrđivanje izvora (admin Nenad, na primerku koji je otvorio Stefan)
   const primerak = (T.pregled ?? []).find((x) => x.korisnik_id === 6 && x.dokument_id === kontakti.id) ?? (T.pregled ?? []).find((x) => x.korisnik_id === 6)!;

@@ -25,7 +25,6 @@
           ['/provera', 'Провери документ'],
         ]
       : [
-          ['/', 'Фид'],
           ['/tela', 'Тела'],
           ['/pretraga', 'Претрага'],
           ['/provera', 'Провери документ'],
@@ -35,7 +34,7 @@
 
 <header>
   <div class="unutra">
-    <a class="logo" href="/">
+    <a class="logo" href="/" title={t('Фид')}>
       <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="4" fill="#faf8f4" fill-opacity=".08"/><path d="M8 24V11l8-4 8 4v13" fill="none" stroke="#c9a85a" stroke-width="2"/><path d="M11 24v-8M16 24v-8M21 24v-8M7 24h18" stroke="#faf8f4" stroke-width="2"/></svg>
       <span>{t('Архива-СЛ')}</span>
     </a>

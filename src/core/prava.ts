@@ -22,6 +22,13 @@ export function mozeDaRadi(a: Akter): boolean {
   return a.aktivan && !a.zakljucan;
 }
 
+/** Korisnik može biti član najviše jednog tela u isto vreme. Vraća poruku ili null. */
+export function proveriNovoClanstvo(aktivnaTelaKorisnika: number[], teloId: number): string | null {
+  if (aktivnaTelaKorisnika.includes(teloId)) return 'Korisnik je već član ovog tela.';
+  if (aktivnaTelaKorisnika.length > 0) return 'Korisnik je već član drugog tela. Član može biti samo u jednom telu; prvo ga uklonite iz postojećeg.';
+  return null;
+}
+
 export function jeClan(a: Akter, teloId: number): boolean {
   return a.uloga === 'korisnik' && a.tela.includes(teloId);
 }

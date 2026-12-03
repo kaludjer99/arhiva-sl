@@ -130,3 +130,12 @@ describe('pomoćno', () => {
     expect(datum('2026-07-01T23:30:00Z')).toBe('2.7.2026.');
   });
 });
+
+import { proveriNovoClanstvo } from './prava';
+describe('članstvo u jednom telu', () => {
+  it('ne dozvoljava drugo telo', () => {
+    expect(proveriNovoClanstvo([], 2)).toBeNull();
+    expect(proveriNovoClanstvo([3], 2)).toMatch(/drugog tela/);
+    expect(proveriNovoClanstvo([2], 2)).toMatch(/već član ovog/);
+  });
+});
