@@ -71,6 +71,7 @@
           {#if d.ima_izvorni && d.ja_sam_kacilac}<a class="dugme" href="/api/dokumenti/{d.id}/izvorni" download><Ikona ime="preuzmi" velicina={14} /> {t('Изворни фајл')}</a>{/if}
           {#if d.dozvoli_preuzimanje}<span class="sitno red"><Ikona ime="preuzmi" velicina={14} /> {t('Преузимање је дозвољено (са жигом).')}</span>{:else}<span class="sitno red"><Ikona ime="oko" velicina={14} /> {t('Само преглед, без преузимања.')}</span>{/if}
           <span class="razmak"></span>
+          <a class="dugme tiho-dugme" href="/log?dokument={d.id}"><Ikona ime="log" velicina={14} /> {t('Историја')}</a>
           <button class="tiho" onclick={prebaciVidelo} aria-expanded={prikaziVidelo}><Ikona ime="ljudi" velicina={14} /> {t('Видело')} {t(mnozina(p.videlo, 'особа', 'особе', 'особа'))}</button>
         </div>
       </div>
@@ -207,6 +208,8 @@
 </div>
 
 <style>
+  .tiho-dugme { border-color: transparent; background: transparent; }
+  .tiho-dugme:hover { background: var(--povrsina-2); }
   h2 { margin-top: 2rem; }
   .glava { display: flex; gap: 1.4rem; align-items: flex-start; margin: 0.6rem 0 1.2rem; }
   .opis { flex: 1; min-width: 0; }

@@ -19,6 +19,13 @@
   import Obavestenja from './strane/Obavestenja.svelte';
   import Posta from './strane/Posta.svelte';
   import Profil from './strane/Profil.svelte';
+  import Provera from './strane/Provera.svelte';
+  import Log from './strane/Log.svelte';
+  import Integritet from './strane/Integritet.svelte';
+  import AdminPocetna from './strane/admin/AdminPocetna.svelte';
+  import AdminNalozi from './strane/admin/AdminNalozi.svelte';
+  import AdminTela from './strane/admin/AdminTela.svelte';
+  import Izvor from './strane/admin/Izvor.svelte';
 
   postaviPismo(podesavanja.pismo);
 
@@ -31,19 +38,31 @@
 
   // Rute: [šablon, komponenta]. Sve osim /prolaz i /nalozi zahteva prijavu.
   const rute: [string, any][] = [
+    ['/provera', Provera],
+    ['/log', Log],
+    ['/profil', Profil],
+    ['/posta', Posta],
+    ['/obavestenja', Obavestenja],
+  ];
+  // Admin ne vidi sadržaj: nema fid, tela korisnika, sednice ni dokumente.
+  const ruteAdmina: [string, any][] = [
+    ['/', AdminPocetna],
+    ['/admin/nalozi', AdminNalozi],
+    ['/admin/tela', AdminTela],
+    ['/admin/izvor', Izvor],
+    ['/integritet', Integritet],
+  ];
+  const ruteKorisnika: [string, any][] = [
     ['/', Pocetna],
     ['/tela', Tela],
     ['/telo/:id', Telo],
     ['/sednica/:id', Sednica],
     ['/dokument/:id', Dokument],
     ['/pretraga', Pretraga],
-    ['/obavestenja', Obavestenja],
-    ['/posta', Posta],
-    ['/profil', Profil],
   ];
 
   const izbor = $derived.by(() => {
-    for (const [s, k] of rute) {
+    for (const [s, k] of [...rute, ...(jeAdmin() ? ruteAdmina : ruteKorisnika)]) {
       const p = poklopi(s, ruta.putanja);
       if (p) return { komponenta: k, parametri: p };
     }

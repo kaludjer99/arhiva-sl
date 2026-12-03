@@ -8,6 +8,9 @@ import { arhiva } from './rute/arhiva';
 import { potvrde } from './rute/potvrde';
 import { pregled } from './rute/pregled';
 import { obavestenja } from './rute/obavestenja';
+import { admin } from './rute/admin';
+import { log } from './rute/log';
+import { provera } from './rute/provera';
 
 export const app = new Hono<App>().basePath('/api');
 
@@ -34,6 +37,9 @@ app.route('/', arhiva);
 app.route('/', potvrde);
 app.route('/', pregled);
 app.route('/', obavestenja);
+app.route('/', admin);
+app.route('/', log);
+app.route('/', provera);
 
 app.notFound((c) => c.json({ greska: 'Nepostojeća adresa.' }, 404));
 
