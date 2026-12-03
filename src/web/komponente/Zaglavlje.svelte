@@ -5,6 +5,7 @@
   import { idi, ruta } from '../lib/ruter.svelte';
   import PrekidacPisma from './PrekidacPisma.svelte';
   import Ikona, { type ImeIkone } from './Ikona.svelte';
+  import Zvonce from './Zvonce.svelte';
 
   let meni = $state(false);
 
@@ -25,11 +26,13 @@
           ['/admin/izvor', 'Извор цурења', 'izvor'],
           ['/integritet', 'Интегритет', 'integritet'],
           ['/provera', 'Провери документ', 'proveri_dokument'],
+          ['/posta', 'Пошта', 'posta'],
         ]
       : [
           ['/tela', 'Тела', 'tela'],
           ['/pretraga', 'Претрага', 'pretraga'],
           ['/provera', 'Провери документ', 'proveri_dokument'],
+          ['/posta', 'Пошта', 'posta'],
         ],
   );
 
@@ -58,6 +61,7 @@
     <div class="razmak"></div>
     <div class="desno">
       <PrekidacPisma />
+      {#if sesija.ja}<Zvonce />{/if}
       {#if sesija.ja}
         <a class="ja" href="/profil" title={t('Профил и подешавања')}>
           <span class="avatar" aria-hidden="true">{inicijali}</span>

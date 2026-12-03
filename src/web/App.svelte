@@ -16,6 +16,9 @@
   import Sednica from './strane/Sednica.svelte';
   import Dokument from './strane/Dokument.svelte';
   import Pretraga from './strane/Pretraga.svelte';
+  import Obavestenja from './strane/Obavestenja.svelte';
+  import Posta from './strane/Posta.svelte';
+  import Profil from './strane/Profil.svelte';
 
   postaviPismo(podesavanja.pismo);
 
@@ -34,6 +37,9 @@
     ['/sednica/:id', Sednica],
     ['/dokument/:id', Dokument],
     ['/pretraga', Pretraga],
+    ['/obavestenja', Obavestenja],
+    ['/posta', Posta],
+    ['/profil', Profil],
   ];
 
   const izbor = $derived.by(() => {

@@ -1,0 +1,23 @@
+import { api } from './api';
+
+export const zvonceStanje = $state({ neprocitano: 0 });
+
+export async function osveziBroj() {
+  try { zvonceStanje.neprocitano = (await api.get<{ neprocitano: number }>('/obavestenja/broj')).neprocitano; } catch { /* nije prijavljen */ }
+}
+
+/** Ikonica i boja po vrsti obaveštenja. */
+export const VRSTA: Record<string, { ikona: string; boja: string }> = {
+  objava: { ikona: 'dokument', boja: 'plava' },
+  ceka_potvrdu: { ikona: 'sat', boja: 'zuta' },
+  potvrdjeno: { ikona: 'stit_provera', boja: 'zelena' },
+  vraceno: { ikona: 'nazad', boja: 'crvena' },
+  neslaganje: { ikona: 'zastava', boja: 'zuta' },
+  promena_roka: { ikona: 'kalendar', boja: 'akcent' },
+  cenzura_istekla: { ikona: 'katanac', boja: 'akcent' },
+  clanstvo: { ikona: 'ljudi', boja: 'plava' },
+  novi_uredjaj: { ikona: 'upozorenje', boja: 'zuta' },
+  zakljucan: { ikona: 'katanac', boja: 'crvena' },
+  upozorenje: { ikona: 'upozorenje', boja: 'crvena' },
+  izvor: { ikona: 'izvor', boja: 'crvena' },
+};
