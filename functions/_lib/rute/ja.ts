@@ -26,3 +26,10 @@ ja.put('/pismo', async (c) => {
   await c.env.DB.prepare('UPDATE korisnik SET pismo = ? WHERE id = ?').bind(pismo, c.get('ja').id).run();
   return c.json({ ok: true });
 });
+
+ja.put('/sazetak', async (c) => {
+  const { sazetak } = await c.req.json<{ sazetak: string }>();
+  if (sazetak !== 'da' && sazetak !== 'ne') throw new Greska(400, 'Neispravna vrednost.');
+  await c.env.DB.prepare('UPDATE korisnik SET dnevni_sazetak = ? WHERE id = ?').bind(sazetak, c.get('ja').id).run();
+  return c.json({ ok: true });
+});

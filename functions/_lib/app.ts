@@ -3,6 +3,9 @@ import { HTTPException } from 'hono/http-exception';
 import { Greska, type App } from './tipovi';
 import { demo, imaProlaz } from './rute/demo';
 import { ja } from './rute/ja';
+import { fid } from './rute/fid';
+import { arhiva } from './rute/arhiva';
+import { potvrde } from './rute/potvrde';
 
 export const app = new Hono<App>().basePath('/api');
 
@@ -24,6 +27,9 @@ app.route('/demo', demo);
 // Sve ostalo zahteva demo lozinku (prolaz), a zatim i sesiju (u svakoj grupi ruta).
 app.use('*', imaProlaz);
 app.route('/ja', ja);
+app.route('/', fid);
+app.route('/', arhiva);
+app.route('/', potvrde);
 
 app.notFound((c) => c.json({ greska: 'Nepostojeća adresa.' }, 404));
 

@@ -98,6 +98,7 @@ export async function ucitajKorisnika(db: D1Database, token: string): Promise<Pr
 
 /** Zahteva prijavljenog korisnika ili admina; za izmene proverava CSRF token. */
 export const prijavljen = createMiddleware<App>(async (c, next) => {
+  if (c.get('ja')) return next(); // već provereno u ranijoj grupi ruta
   const token = getCookie(c, KOLACIC);
   const ja = token ? await ucitajKorisnika(c.env.DB, token) : null;
   if (!ja) throw new Greska(401, 'Sesija je istekla. Prijavite se ponovo.', 'sesija');

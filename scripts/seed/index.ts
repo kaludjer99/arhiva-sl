@@ -507,34 +507,34 @@ function obavestenjaIDogadjaji() {
   for (const k2 of otvarali) if (k2 !== ponuda.okacio) zvonce(k2, 'promena_roka', `Промењен рок цензуре за документ ${ponuda.broj}.`, `/dokument/${ponuda.id}`, '2026-11-28T15:40:00Z');
   // Istek cenzure: pratioci tela.
   const kontakti = dokPoKljucu['kontakti'];
-  dog({ vreme: '2026-11-20T00:00:00Z', korisnik_id: null, akcija: 'cenzura_istekla', telo_id: teloPo.KOORD.id, dokument_id: kontakti.id, dokument_broj: kontakti.broj, verzija: 1, podaci: { otkriveno: 'original' } });
-  for (const cl of clanovi('KOORD', '2026-11-20T00:00:00Z')) zvonce(cl, 'cenzura_istekla', `Истекла цензура: документ ${kontakti.broj} је сада видљив у целости.`, `/dokument/${kontakti.id}`, '2026-11-20T00:00:00Z', 1);
+  dog({ vreme: '2026-11-20T00:00:00Z', korisnik_id: null, akcija: 'cenzura_istekla', telo_id: teloPo.IOS.id, dokument_id: kontakti.id, dokument_broj: kontakti.broj, verzija: 1, podaci: { otkriveno: 'original' } });
+  for (const cl of clanovi('IOS', '2026-11-20T00:00:00Z')) zvonce(cl, 'cenzura_istekla', `Истекла цензура: документ ${kontakti.broj} је сада видљив у целости.`, `/dokument/${kontakti.id}`, '2026-11-20T00:00:00Z', 1);
   const incident = dokPoKljucu['incident'];
-  dog({ vreme: '2026-11-01T00:00:00Z', korisnik_id: null, akcija: 'cenzura_istekla', telo_id: teloPo.MED.id, dokument_id: incident.id, dokument_broj: incident.broj, verzija: 1, podaci: { otkriveno: 'delimicno', deo: 'Имена сведока' } });
-  for (const cl of clanovi('MED', '2026-11-01T00:00:00Z')) zvonce(cl, 'cenzura_istekla', `Делимично откривен документ ${incident.broj}.`, `/dokument/${incident.id}`, '2026-11-01T00:00:00Z', 1);
+  dog({ vreme: '2026-11-01T00:00:00Z', korisnik_id: null, akcija: 'cenzura_istekla', telo_id: teloPo.PG.id, dokument_id: incident.id, dokument_broj: incident.broj, verzija: 1, podaci: { otkriveno: 'delimicno', deo: 'Имена сведока' } });
+  for (const cl of clanovi('PG', '2026-11-01T00:00:00Z')) zvonce(cl, 'cenzura_istekla', `Делимично откривен документ ${incident.broj}.`, `/dokument/${incident.id}`, '2026-11-01T00:00:00Z', 1);
 
   // Neslaganja
   const plen3 = sednicaPoKljucu('plen3');
   const n1v = '2026-11-25T19:12:00Z';
   dodaj('neslaganje', { id: id('neslaganje'), objekat: 'sednica', objekat_id: plen3._id, korisnik_id: 4, opis: 'Код гласања о гласању на даљину унето је 25 присутних, а у записнику пише да је троје чланова отишло после друге тачке, па је присутно било 22.', vreme: n1v, status: 'otvorena', resio_id: null, reseno: null, napomena: null });
-  dog({ vreme: n1v, korisnik_id: 4, akcija: 'prijava_neslaganja', telo_id: teloPo.PLEN.id, podaci: { objekat: 'sednica', sednica: '3/2026' } });
+  dog({ vreme: n1v, korisnik_id: 4, akcija: 'prijava_neslaganja', telo_id: teloPo.IOP.id, podaci: { objekat: 'sednica', sednica: '3/2026' } });
   for (const k2 of [plen3.okacio, plen3.potvrdio!]) {
-    zvonce(k2, 'neslaganje', 'Пријављено неслагање унетих података за седницу Пленума 3/2026.', `/sednica/${plen3._id}`, n1v);
+    zvonce(k2, 'neslaganje', 'Пријављено неслагање унетих података за седницу проширеног Извршног одбора 3/2026.', `/sednica/${plen3._id}`, n1v);
     posta(k2, 'Arhiva-SL: prijavljeno neslaganje podataka', ['Za sednicu tela Plenum (3/2026), koju ste okačili ili potvrdili, prijavljeno je neslaganje unetih podataka.', '', '[Otvori Arhivu-SL]'], n1v, 'neslaganje');
   }
   const budzet = dokPoKljucu['budzet-koord'];
   const n2v = '2026-09-22T17:40:00Z';
   dodaj('neslaganje', { id: id('neslaganje'), objekat: 'dokument', objekat_id: budzet.id, korisnik_id: 5, opis: 'Код амандмана на буџет унето је 4 за, а мени је у белешкама 5 за.', vreme: n2v, status: 'resena', resio_id: 6, reseno: '2026-09-23T08:10:00Z', napomena: 'Проверено у записнику: за амандман је гласало 4 члана, 1 против, 1 уздржан. Унети подаци су тачни.' });
-  dog({ vreme: n2v, korisnik_id: 5, akcija: 'prijava_neslaganja', telo_id: teloPo.KOORD.id, dokument_id: budzet.id, dokument_broj: budzet.broj, podaci: { objekat: 'dokument' } });
-  dog({ vreme: '2026-09-23T08:10:00Z', korisnik_id: 6, akcija: 'neslaganje_reseno', telo_id: teloPo.KOORD.id, dokument_id: budzet.id, dokument_broj: budzet.broj });
+  dog({ vreme: n2v, korisnik_id: 5, akcija: 'prijava_neslaganja', telo_id: teloPo.IOS.id, dokument_id: budzet.id, dokument_broj: budzet.broj, podaci: { objekat: 'dokument' } });
+  dog({ vreme: '2026-09-23T08:10:00Z', korisnik_id: 6, akcija: 'neslaganje_reseno', telo_id: teloPo.IOS.id, dokument_id: budzet.id, dokument_broj: budzet.broj });
   zvonce(5, 'neslaganje', `Ваша пријава неслагања за документ ${budzet.broj} је решена.`, `/dokument/${budzet.id}`, '2026-09-23T08:10:00Z', 1);
 
   // Članstvo i nalozi
-  dog({ vreme: '2026-09-15T09:30:00Z', korisnik_id: 31, akcija: 'clanstvo_uklonjen', telo_id: teloPo.KOORD.id, podaci: { korisnik: imePrezime(28) } });
-  for (const cl of clanovi('KOORD', '2026-09-15T09:31:00Z')) zvonce(cl, 'clanstvo', `Борис Филиповић више није члан тела Координација.`, '/telo/2', '2026-09-15T09:30:00Z', 1);
-  zvonce(28, 'clanstvo', 'Више нисте члан тела Координација.', '/telo/2', '2026-09-15T09:30:00Z', 1);
+  dog({ vreme: '2026-09-15T09:30:00Z', korisnik_id: 31, akcija: 'clanstvo_uklonjen', telo_id: teloPo.IOS.id, podaci: { korisnik: imePrezime(28) } });
+  for (const cl of clanovi('IOS', '2026-09-15T09:31:00Z')) zvonce(cl, 'clanstvo', `Борис Филиповић више није члан сталног састава Извршног одбора.`, '/telo/2', '2026-09-15T09:30:00Z', 1);
+  zvonce(28, 'clanstvo', 'Више нисте члан сталног састава Извршног одбора.', '/telo/2', '2026-09-15T09:30:00Z', 1);
   dog({ vreme: '2026-10-01T10:00:00Z', korisnik_id: 31, akcija: 'nalog_deaktiviran', podaci: { korisnik: imePrezime(27) } });
-  dog({ vreme: '2026-10-01T10:00:00Z', korisnik_id: 31, akcija: 'clanstvo_uklonjen', telo_id: teloPo.PLEN.id, podaci: { korisnik: imePrezime(27) } });
+  dog({ vreme: '2026-10-01T10:00:00Z', korisnik_id: 31, akcija: 'clanstvo_uklonjen', telo_id: teloPo.IOP.id, podaci: { korisnik: imePrezime(27) } });
 
   // Upozorenja
   dog({ vreme: '2026-10-08T19:22:00Z', korisnik_id: 16, akcija: 'prijava', zemlja: 'DE', uredjaj: 'Chrome, Android', ip: '203.0.113.201', podaci: { novi_uredjaj: true } });
@@ -552,7 +552,7 @@ function obavestenjaIDogadjaji() {
   zvonce(32, 'izvor', `Админ Ненад Илић је покренуо утврђивање извора за примерак ${primerak.kod} (${dIzvor.broj}).`, '/log', '2026-11-30T10:02:00Z');
 
   // Draft
-  dog({ vreme: (T.sednica ?? []).find((x) => x.id === nacrt._id)!.okaceno as string, korisnik_id: 2, akcija: 'nacrt_sacuvan', telo_id: teloPo.PRAV.id, podaci: { sednica: '3/2026' } });
+  dog({ vreme: (T.sednica ?? []).find((x) => x.id === nacrt._id)!.okaceno as string, korisnik_id: 2, akcija: 'nacrt_sacuvan', telo_id: teloPo.NO.id, podaci: { sednica: '3/2026' } });
 }
 
 // ---------------------------------------------------------------- prijave (gro loga)
@@ -659,7 +659,7 @@ async function napraviLog(): Promise<Red[]> {
 function ostalo() {
   // Praćenje tela van članstva
   const prati = (k2: number, oz: string) => dodaj('pracenje', { id: id('pracenje'), korisnik_id: k2, telo_id: teloPo[oz].id, prati: 1, vreme: '2026-06-01T10:00:00Z' });
-  prati(1, 'FIN'); prati(1, 'MED'); prati(4, 'KOORD'); prati(2, 'KOORD'); prati(3, 'KOORD'); prati(5, 'PRAV');
+  prati(1, 'SEK'); prati(1, 'PG'); prati(4, 'IOS'); prati(2, 'IOS'); prati(3, 'IOS'); prati(5, 'NO');
   for (const k2 of KORISNICI.filter((x) => x.uloga === 'korisnik' && !x.redosled)) {
     for (const t of R.promesaj(TELA).slice(0, R.ceo(0, 2))) if (!k2.tela.some((c2) => c2.oznaka === t.oznaka)) prati(k2.id, t.oznaka);
   }

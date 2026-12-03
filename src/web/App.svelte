@@ -8,6 +8,11 @@
   import Nalozi from './strane/Nalozi.svelte';
   import Pocetna from './strane/Pocetna.svelte';
   import NijePronadjeno from './strane/NijePronadjeno.svelte';
+  import Tela from './strane/Tela.svelte';
+  import Telo from './strane/Telo.svelte';
+  import Sednica from './strane/Sednica.svelte';
+  import Dokument from './strane/Dokument.svelte';
+  import Pretraga from './strane/Pretraga.svelte';
 
   postaviPismo(podesavanja.pismo);
 
@@ -21,6 +26,11 @@
   // Rute: [šablon, komponenta]. Sve osim /prolaz i /nalozi zahteva prijavu.
   const rute: [string, any][] = [
     ['/', Pocetna],
+    ['/tela', Tela],
+    ['/telo/:id', Telo],
+    ['/sednica/:id', Sednica],
+    ['/dokument/:id', Dokument],
+    ['/pretraga', Pretraga],
   ];
 
   const izbor = $derived.by(() => {
