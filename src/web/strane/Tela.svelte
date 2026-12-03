@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Ikona from '../komponente/Ikona.svelte';
   import { t } from '../lib/pismo.svelte';
   import { api } from '../lib/api';
   import { datum, mnozina } from '../lib/format';
@@ -25,9 +26,9 @@
             <span class="oznaka">{tl.oznaka}</span>
             <span class="razmak"></span>
             {#if tl.ja_clan}
-              <span class="oznaka zelena">{t('Члан сте')}</span>
+              <span class="oznaka zelena"><Ikona ime="kvacica" velicina={12} /> {t('Члан сте')}</span>
             {:else}
-              <button class="prati" class:pratim={tl.pratim} onclick={() => prati(tl)} aria-pressed={tl.pratim}>{tl.pratim ? t('Пратите') : t('Прати')}</button>
+              <button class="prati" class:pratim={tl.pratim} onclick={() => prati(tl)} aria-pressed={tl.pratim}><Ikona ime="zvono" velicina={13} /> {tl.pratim ? t('Пратите') : t('Прати')}</button>
             {/if}
           </div>
           <p>{tl.opis}</p>

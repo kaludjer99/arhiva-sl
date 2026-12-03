@@ -123,3 +123,12 @@ td { border-bottom: 1px solid var(--linija); padding: 0.55em 0.6em; vertical-ali
   h1 { font-size: 1.4rem; }
   .kartica { padding: 1rem; }
 }
+
+/* Ikonice uz tekst */
+.oznaka { display: inline-flex; align-items: center; gap: 0.3em; }
+dt { display: flex; align-items: center; gap: 0.35em; }
+dt .ikona { color: var(--tekst-3); }
+h2.red, h3.red { gap: 0.5rem; }
+h2.red .ikona { color: var(--akcent); }
+summary .ikona { color: var(--tekst-2); margin-right: 0.2em; }
+.traka .ikona { margin-right: 0.25em; }

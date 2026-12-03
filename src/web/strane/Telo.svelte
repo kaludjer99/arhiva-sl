@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Ikona from '../komponente/Ikona.svelte';
   import { t } from '../lib/pismo.svelte';
   import { api } from '../lib/api';
   import { jeAdmin } from '../lib/sesija.svelte';
@@ -26,9 +27,9 @@
       <span class="razmak"></span>
       {#if !jeAdmin()}
         {#if p.ja_clan}
-          <span class="oznaka zelena">{t('Члан сте: тело пратите увек')}</span>
+          <span class="oznaka zelena"><Ikona ime="kvacica" velicina={12} /> {t('Члан сте: тело пратите увек')}</span>
         {:else}
-          <button onclick={prati} aria-pressed={p.pratim}>{p.pratim ? t('✓ Пратите ово тело') : t('Прати')}</button>
+          <button onclick={prati} aria-pressed={p.pratim}><Ikona ime="zvono" velicina={14} /> {p.pratim ? t('Пратите ово тело') : t('Прати')}</button>
         {/if}
       {/if}
     </div>
@@ -38,7 +39,7 @@
     <div class="kolone">
       <section>
         {#if !jeAdmin()}
-          <h2>{t('Седнице')}</h2>
+          <h2 class="red"><Ikona ime="kalendar" velicina={20} /> {t('Седнице')}</h2>
           {#if p.sednice.length === 0}<p class="sitno">{t('Нема седница.')}</p>{/if}
           <table>
             <thead><tr><th>{t('Седница')}</th><th>{t('Датум')}</th><th>{t('Гласања')}</th><th>{t('Одлуке')}</th><th></th></tr></thead>
@@ -55,7 +56,7 @@
             </tbody>
           </table>
           {#if p.samostalni.length}
-            <h2 class="razmak-gore">{t('Документи ван седница')}</h2>
+            <h2 class="razmak-gore red"><Ikona ime="dokument" velicina={20} /> {t('Документи ван седница')}</h2>
             <ul class="lista">
               {#each p.samostalni as d (d.id)}
                 <li><a href="/dokument/{d.id}"><span class="broj">{d.broj}</span> {d.naslov}</a> <span class="oznaka">{t(TIP[d.tip])}</span> {#if d.povucen}<span class="oznaka crvena">{t('Повучено')}</span>{/if}</li>
@@ -66,7 +67,7 @@
       </section>
 
       <section>
-        <h2>{t('Чланови')}</h2>
+        <h2 class="red"><Ikona ime="ljudi" velicina={20} /> {t('Чланови')}</h2>
         {#if p.clanstva}
           <p class="sitno">{t('Списак чланова и историју чланства виде чланови тела. Тако свако тело зна ко има налог у његово име.')}</p>
           <table>

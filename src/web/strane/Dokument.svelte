@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Ikona from '../komponente/Ikona.svelte';
   import { t } from '../lib/pismo.svelte';
   import { api } from '../lib/api';
   import { sesija } from '../lib/sesija.svelte';
@@ -47,34 +48,34 @@
           <span class="oznaka">{t(TIP[d.tip])}</span>
           <span class="broj">{d.broj ?? t('број се додељује при објави')}</span>
           {#if d.status_odluke}<span class="oznaka" class:zelena={d.status_odluke === 'vazeca'} class:zuta={d.status_odluke === 'izmenjena'} class:crvena={d.status_odluke === 'van_snage'}>{t(STATUS_ODLUKE[d.status_odluke])}</span>{/if}
-          {#if d.verzija.ukupno > 1}<span class="oznaka zuta">{t('верзија')} {d.verzija.broj} {t('од')} {d.verzija.ukupno}</span>{/if}
-          {#if d.zahteva_potvrdu_citanja}<span class="oznaka plava">{t('Захтева потврду читања')}</span>{/if}
+          {#if d.verzija.ukupno > 1}<span class="oznaka zuta"><Ikona ime="verzije" velicina={12} /> {t('верзија')} {d.verzija.broj} {t('од')} {d.verzija.ukupno}</span>{/if}
+          {#if d.zahteva_potvrdu_citanja}<span class="oznaka plava"><Ikona ime="citanje" velicina={12} /> {t('Захтева потврду читања')}</span>{/if}
         </div>
         <h1>{d.naslov}</h1>
         {#if d.opis}<p>{d.opis}</p>{/if}
         {#if d.status === 'objavljena'}<Verodostojan okaceno={d.okaceno} potvrdio={d.potvrdio?.ime} />{/if}
         <div class="red akcije">
-          <button class="glavno" disabled title={t('Преглед са жигом стиже у следећој фази прототипа.')}>{t('Отвори преглед')}</button>
-          {#if d.dozvoli_preuzimanje}<span class="sitno">{t('Преузимање је дозвољено (са жигом).')}</span>{:else}<span class="sitno">{t('Само преглед, без преузимања.')}</span>{/if}
+          <button class="glavno" disabled title={t('Преглед са жигом стиже у следећој фази прототипа.')}><Ikona ime="oko" velicina={14} /> {t('Отвори преглед')}</button>
+          {#if d.dozvoli_preuzimanje}<span class="sitno red"><Ikona ime="preuzmi" velicina={14} /> {t('Преузимање је дозвољено (са жигом).')}</span>{:else}<span class="sitno red"><Ikona ime="oko" velicina={14} /> {t('Само преглед, без преузимања.')}</span>{/if}
           <span class="razmak"></span>
-          <span class="sitno">{t(mnozina(p.videlo, 'особа је отворила документ', 'особе су отвориле документ', 'особа је отворило документ'))}</span>
+          <span class="sitno red"><Ikona ime="ljudi" velicina={14} /> {t(mnozina(p.videlo, 'особа је отворила документ', 'особе су отвориле документ', 'особа је отворило документ'))}</span>
         </div>
       </div>
     </div>
 
     {#if d.povucen}
-      <p class="traka crvena"><strong>{t('Повучено')} {datum(d.povucen_vreme)}.</strong> {d.povucen_razlog}</p>
+      <p class="traka crvena"><Ikona ime="povuceno" velicina={14} /> <strong>{t('Повучено')} {datum(d.povucen_vreme)}.</strong> {d.povucen_razlog}</p>
     {/if}
 
     {#if d.cenzura}
       {@const cz = d.cenzura}
       <section class="kartica cenzura">
         {#if cz.otkriveno === 'potpuno'}
-          <p><strong>{t('Цензура је истекла')} {datum(cz.isteklo)}.</strong> {t('Документ је сада видљив у целости.')}</p>
+          <p><strong><Ikona ime="kvacica" velicina={14} /> {t('Цензура је истекла')} {datum(cz.isteklo)}.</strong> {t('Документ је сада видљив у целости.')}</p>
         {:else if cz.vidim === 'original_kacilac'}
-          <p><strong>◼ {t('Видите оригинал јер сте ви окачили документ.')}</strong> {t('Остали чланови виде цензурисану верзију до')} {datum(cz.cenzurisanoDo)}.</p>
+          <p><strong><Ikona ime="katanac" velicina={14} /> {t('Видите оригинал јер сте ви окачили документ.')}</strong> {t('Остали чланови виде цензурисану верзију до')} {datum(cz.cenzurisanoDo)}.</p>
         {:else}
-          <p><strong>◼ {t('Делови документа су цензурисани до')} {datum(cz.cenzurisanoDo)}.</strong>
+          <p><strong><Ikona ime="katanac" velicina={14} /> {t('Делови документа су цензурисани до')} {datum(cz.cenzurisanoDo)}.</strong>
             {#if cz.otkriveno === 'delimicno'}{t('Део је већ откривен.')}{/if}
             {#if cz.sledeciRok && cz.sledeciRok !== cz.cenzurisanoDo}{t('Следеће откривање')}: {datum(cz.sledeciRok)}.{/if}
             {t('Цензурисане делове види само особа која је окачила документ.')}</p>
@@ -95,7 +96,7 @@
                     {#if deo.rok > new Date().toISOString()}
                       <div class="red">
                         <input type="date" min={danasIso()} bind:value={noviRok[deo.id]} />
-                        <button disabled={!noviRok[deo.id]} onclick={() => promeniRok(deo.id)}>{t('Промени')}</button>
+                        <button disabled={!noviRok[deo.id]} onclick={() => promeniRok(deo.id)}><Ikona ime="kalendar" velicina={14} /> {t('Промени')}</button>
                       </div>
                     {:else}<span class="sitno">{t('откривено')}</span>{/if}
                   </td>
@@ -110,14 +111,14 @@
     {/if}
 
     <dl class="podaci kartica">
-      <div><dt>{t('Окачио/ла')}</dt><dd>{d.okacio?.ime}, {datumVreme(d.okaceno)}</dd></div>
-      {#if d.potvrdio}<div><dt>{t('Потврдио/ла')}</dt><dd>{d.potvrdio.ime}, {datumVreme(d.potvrdjeno)}</dd></div>{/if}
-      <div><dt>{t('Број страна')}</dt><dd>{d.verzija.broj_strana}</dd></div>
+      <div><dt><Ikona ime="dokument" velicina={13} /> {t('Окачио/ла')}</dt><dd>{d.okacio?.ime}, {datumVreme(d.okaceno)}</dd></div>
+      {#if d.potvrdio}<div><dt><Ikona ime="stit_provera" velicina={13} /> {t('Потврдио/ла')}</dt><dd>{d.potvrdio.ime}, {datumVreme(d.potvrdjeno)}</dd></div>{/if}
+      <div><dt><Ikona ime="sifra" velicina={13} /> {t('Број страна')}</dt><dd>{d.verzija.broj_strana}</dd></div>
       <div class="ceo"><UnetoRucno /></div>
     </dl>
 
     {#if p.veze.menja.length || p.veze.van_snage.length || p.veze.izmenjena_odlukom.length || p.veze.van_snage_odlukom.length}
-      <h2>{t('Везе са другим одлукама')}</h2>
+      <h2 class="red"><Ikona ime="integritet" velicina={20} /> {t('Везе са другим одлукама')}</h2>
       <ul class="veze">
         {#each p.veze.menja as v}<li>{t('Мења')} <a href="/dokument/{v.id}">{v.broj}</a> {v.naslov}</li>{/each}
         {#each p.veze.van_snage as v}<li>{t('Ставља ван снаге')} <a href="/dokument/{v.id}">{v.broj}</a> {v.naslov}</li>{/each}
@@ -127,7 +128,7 @@
     {/if}
 
     {#if p.verzije.length > 1}
-      <h2>{t('Верзије')}</h2>
+      <h2 class="red"><Ikona ime="verzije" velicina={20} /> {t('Верзије')}</h2>
       <table>
         <thead><tr><th>{t('Верзија')}</th><th>{t('Окачено')}</th><th>{t('Окачио/ла')}</th><th>{t('Разлог измене')}</th></tr></thead>
         <tbody>
@@ -148,7 +149,7 @@
     {/if}
 
     <details class="tehnicki">
-      <summary>{t('Технички детаљи')}</summary>
+      <summary><Ikona ime="info" velicina={14} /> {t('Технички детаљи')}</summary>
       <dl>
         <dt>SHA-256 {t('оригинала')}</dt><dd class="hash">{p.tehnicki.sha256_original}</dd>
         {#if p.tehnicki.sha256_prethodna}<dt>SHA-256 {t('претходне верзије')}</dt><dd class="hash">{p.tehnicki.sha256_prethodna}</dd>{/if}

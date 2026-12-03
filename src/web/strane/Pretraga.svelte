@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Ikona from '../komponente/Ikona.svelte';
   import { t } from '../lib/pismo.svelte';
   import { api } from '../lib/api';
   import { ruta, idi } from '../lib/ruter.svelte';
@@ -29,7 +30,7 @@
   <h1>{t('Претрага')}</h1>
   <form class="red" onsubmit={posalji}>
     <input type="search" bind:value={upit} placeholder={t('Реч из текста, број или наслов документа')} aria-label={t('Претрага')} />
-    <button class="glavno" disabled={radim}>{t('Тражи')}</button>
+    <button class="glavno" disabled={radim}><Ikona ime="pretraga" velicina={14} /> {t('Тражи')}</button>
   </form>
   <p class="sitno">{t('Свеједно је да ли куцате ћирилицом или латиницом, са квачицама или без. Текст скривен цензуром се не претражује.')}</p>
 
@@ -42,7 +43,7 @@
           <div>
             <div class="red"><span class="oznaka">{t(TIP[d.tip])}</span><span class="broj">{d.broj}</span><span class="sitno">{d.telo.naziv} · {datum(d.potvrdjeno ?? d.okaceno)}</span></div>
             <div class="naslov-dok">{d.naslov}</div>
-            {#if d.cenzura && d.cenzura.otkriveno !== 'potpuno'}<span class="oznaka akcent">◼ {t('Цензурисано до')} {datum(d.cenzura.cenzurisanoDo)}</span>{/if}
+            {#if d.cenzura && d.cenzura.otkriveno !== 'potpuno'}<span class="oznaka akcent"><Ikona ime="katanac" velicina={12} /> {t('Цензурисано до')} {datum(d.cenzura.cenzurisanoDo)}</span>{/if}
           </div>
         </a>
       {/each}

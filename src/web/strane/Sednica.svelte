@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Ikona from '../komponente/Ikona.svelte';
   import { t } from '../lib/pismo.svelte';
   import { api } from '../lib/api';
   import { datum, datumVreme, TIP, STATUS_ODLUKE, VRSTA_TACKE, GLAS } from '../lib/format';
@@ -28,7 +29,7 @@
     <h1>{s.telo.naziv}, {s.redni_broj}. {t('седница у')} {s.godina}.</h1>
 
     {#if s.status === 'nacrt'}
-      <p class="traka zuta">{t('Нацрт. Види га само особа која га је окачила.')}</p>
+      <p class="traka zuta"><Ikona ime="olovka" velicina={14} /> {t('Нацрт. Види га само особа која га је окачила.')}</p>
     {:else if s.status === 'ceka_potvrdu' || s.status === 'vracena'}
       <PotvrdaObjave sednica={s} potvrda={p.potvrda} onpromena={ucitaj} />
     {:else}
@@ -36,17 +37,17 @@
     {/if}
 
     <dl class="podaci kartica">
-      <div><dt>{t('Датум и време')}</dt><dd>{datumVreme(s.datum)}</dd></div>
-      <div><dt>{t('Место')}</dt><dd>{s.mesto}</dd></div>
-      <div><dt>{t('Присутно на почетку')}</dt><dd>{s.prisutno_pocetak}</dd></div>
-      <div><dt>{t('Председавајући/а')}</dt><dd>{s.predsedavajuci}</dd></div>
-      <div><dt>{t('Записничар/ка')}</dt><dd>{s.zapisnicar}</dd></div>
-      <div><dt>{t('Окачио/ла')}</dt><dd>{s.okacio.ime}, {datum(s.okaceno)}</dd></div>
-      {#if s.potvrdio}<div><dt>{t('Потврдио/ла')}</dt><dd>{s.potvrdio.ime}, {datum(s.potvrdjeno)}</dd></div>{/if}
+      <div><dt><Ikona ime="kalendar" velicina={13} /> {t('Датум и време')}</dt><dd>{datumVreme(s.datum)}</dd></div>
+      <div><dt><Ikona ime="mesto" velicina={13} /> {t('Место')}</dt><dd>{s.mesto}</dd></div>
+      <div><dt><Ikona ime="ljudi" velicina={13} /> {t('Присутно на почетку')}</dt><dd>{s.prisutno_pocetak}</dd></div>
+      <div><dt><Ikona ime="korisnik" velicina={13} /> {t('Председавајући/а')}</dt><dd>{s.predsedavajuci}</dd></div>
+      <div><dt><Ikona ime="olovka" velicina={13} /> {t('Записничар/ка')}</dt><dd>{s.zapisnicar}</dd></div>
+      <div><dt><Ikona ime="dokument" velicina={13} /> {t('Окачио/ла')}</dt><dd>{s.okacio.ime}, {datum(s.okaceno)}</dd></div>
+      {#if s.potvrdio}<div><dt><Ikona ime="stit_provera" velicina={13} /> {t('Потврдио/ла')}</dt><dd>{s.potvrdio.ime}, {datum(s.potvrdjeno)}</dd></div>{/if}
       <div class="ceo"><UnetoRucno /></div>
     </dl>
 
-    <h2>{t('Документи')}</h2>
+    <h2 class="red"><Ikona ime="dokument" velicina={20} /> {t('Документи')}</h2>
     <div class="dokumenti">
       {#each p.dokumenti as d (d.id)}
         <a class="dok kartica" href="/dokument/{d.id}">
@@ -56,8 +57,8 @@
             <div class="naslov-dok">{d.naslov}</div>
             <div class="red">
               {#if d.status_odluke && d.status_odluke !== 'vazeca'}<span class="oznaka" class:crvena={d.status_odluke === 'van_snage'}>{t(STATUS_ODLUKE[d.status_odluke])}</span>{/if}
-              {#if d.cenzura && d.cenzura.otkriveno !== 'potpuno'}<span class="oznaka akcent">◼ {t('Цензурисано до')} {datum(d.cenzura.cenzurisanoDo)}</span>{/if}
-              {#if d.zahteva_potvrdu_citanja}<span class="oznaka plava">{t('Захтева потврду читања')}</span>{/if}
+              {#if d.cenzura && d.cenzura.otkriveno !== 'potpuno'}<span class="oznaka akcent"><Ikona ime="katanac" velicina={12} /> {t('Цензурисано до')} {datum(d.cenzura.cenzurisanoDo)}</span>{/if}
+              {#if d.zahteva_potvrdu_citanja}<span class="oznaka plava"><Ikona ime="citanje" velicina={12} /> {t('Захтева потврду читања')}</span>{/if}
               {#if d.verzija.ukupno > 1}<span class="oznaka zuta">{t('верзија')} {d.verzija.broj}</span>{/if}
             </div>
           </div>
@@ -65,7 +66,7 @@
       {/each}
     </div>
 
-    <h2>{t('Дневни ред')}</h2>
+    <h2 class="red"><Ikona ime="log" velicina={20} /> {t('Дневни ред')}</h2>
     <ol class="tacke">
       {#each p.tacke as tk (tk.id)}
         <li class="tacka">
@@ -77,9 +78,9 @@
           {#each tk.glasanja as g (g.id)}
             <div class="glasanje" class:odbijeno={g.ishod === 'odbijeno'}>
               <div class="red">
-                <strong>{t('Гласање')}: {g.predmet}</strong>
+                <strong class="red"><Ikona ime="glasanje" velicina={16} /> {t('Гласање')}: {g.predmet}</strong>
                 <span class="razmak"></span>
-                {#if g.ishod === 'usvojeno'}<span class="oznaka zelena">{t('Усвојено')}</span>{:else}<span class="oznaka crvena">{t('Одбијено')}</span>{/if}
+                {#if g.ishod === 'usvojeno'}<span class="oznaka zelena"><Ikona ime="kvacica" velicina={12} /> {t('Усвојено')}</span>{:else}<span class="oznaka crvena"><Ikona ime="povuceno" velicina={12} /> {t('Одбијено')}</span>{/if}
               </div>
               <div class="rezultat">
                 <div class="traka-glasova" role="img" aria-label="{t('за')} {g.za}, {t('против')} {g.protiv}, {t('уздржано')} {g.uzdrzani}">
@@ -109,7 +110,7 @@
               <div class="red dno">
                 <UnetoRucno />
                 <span class="razmak"></span>
-                {#if g.odluka}<a href="/dokument/{g.odluka.id}">{t('Одлука')} {g.odluka.broj ?? ''} →</a>{/if}
+                {#if g.odluka}<a href="/dokument/{g.odluka.id}">{t('Одлука')} {g.odluka.broj ?? ''} <Ikona ime="strelica" velicina={13} /></a>{/if}
               </div>
             </div>
           {/each}

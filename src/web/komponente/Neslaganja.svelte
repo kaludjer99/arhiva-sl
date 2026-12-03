@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Ikona from './Ikona.svelte';
   import { t } from '../lib/pismo.svelte';
   import { api } from '../lib/api';
   import { sesija } from '../lib/sesija.svelte';
@@ -29,23 +30,23 @@
 
 <section class="neslaganja">
   <div class="red">
-    <h2>{t('Неслагања унетих података')}</h2>
+    <h2 class="red"><Ikona ime="zastava" velicina={20} /> {t('Неслагања унетих података')}</h2>
     <span class="razmak"></span>
-    <button class="tiho" onclick={() => (otvoreno = !otvoreno)}>{t('Пријави неслагање')}</button>
+    <button class="tiho" onclick={() => (otvoreno = !otvoreno)}><Ikona ime="zastava" velicina={14} /> {t('Пријави неслагање')}</button>
   </div>
   <p class="sitno">{t('Ако се ручно унети подаци (датум, гласања, бројеви) не слажу са документом, пријавите. Обавештење добијају особа која је окачила и особа која је потврдила.')}</p>
   {#if otvoreno}
     <div class="kartica forma">
       <label for="opis-n">{t('Шта се не слаже?')}</label>
       <textarea id="opis-n" rows="3" bind:value={opis}></textarea>
-      <button class="glavno" disabled={radim || opis.trim().length < 10} onclick={() => posalji('/neslaganja', { objekat, objekat_id: objekatId, opis })}>{t('Пошаљи пријаву')}</button>
+      <button class="glavno" disabled={radim || opis.trim().length < 10} onclick={() => posalji('/neslaganja', { objekat, objekat_id: objekatId, opis })}><Ikona ime="posalji" velicina={14} /> {t('Пошаљи пријаву')}</button>
     </div>
   {/if}
   {#if greska}<p class="traka crvena">{greska}</p>{/if}
   {#each lista as n (n.id)}
     <div class="kartica stavka">
       <div class="red">
-        {#if n.status === 'resena'}<span class="oznaka zelena">{t('Решено')}</span>{:else}<span class="oznaka zuta">{t('Отворено')}</span>{/if}
+        {#if n.status === 'resena'}<span class="oznaka zelena"><Ikona ime="kvacica" velicina={12} /> {t('Решено')}</span>{:else}<span class="oznaka zuta"><Ikona ime="sat" velicina={12} /> {t('Отворено')}</span>{/if}
         <span class="sitno">{n.korisnik}, {datumVreme(n.vreme)}</span>
       </div>
       <p>{n.opis}</p>
@@ -54,9 +55,9 @@
       {:else if mogu_resiti && n.korisnik_id !== sesija.ja?.korisnik.id}
         {#if resavam === n.id}
           <textarea rows="2" bind:value={napomena} placeholder={t('Како је решено')}></textarea>
-          <button disabled={radim || napomena.trim().length < 5} onclick={() => posalji(`/neslaganja/${n.id}/resi`, { napomena })}>{t('Означи као решено')}</button>
+          <button disabled={radim || napomena.trim().length < 5} onclick={() => posalji(`/neslaganja/${n.id}/resi`, { napomena })}><Ikona ime="kvacica" velicina={14} /> {t('Означи као решено')}</button>
         {:else}
-          <button class="tiho" onclick={() => (resavam = n.id)}>{t('Реши')}</button>
+          <button class="tiho" onclick={() => (resavam = n.id)}><Ikona ime="kvacica" velicina={14} /> {t('Реши')}</button>
         {/if}
       {/if}
     </div>

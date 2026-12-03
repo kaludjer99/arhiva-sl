@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Ikona from '../komponente/Ikona.svelte';
   import { t } from '../lib/pismo.svelte';
   import { api } from '../lib/api';
   import { jeAdmin } from '../lib/sesija.svelte';
@@ -60,8 +61,8 @@
     <h1>{t('Фид')}</h1>
     <div class="razmak"></div>
     <div class="segment" role="group">
-      <button class:aktivno={izbor === 'pracena'} onclick={() => (izbor = 'pracena')}>{t('Праћена тела')}</button>
-      <button class:aktivno={izbor === 'sva'} onclick={() => (izbor = 'sva')}>{t('Сва тела')}</button>
+      <button class:aktivno={izbor === 'pracena'} onclick={() => (izbor = 'pracena')}><Ikona ime="zvono" velicina={14} /> {t('Праћена тела')}</button>
+      <button class:aktivno={izbor === 'sva'} onclick={() => (izbor = 'sva')}><Ikona ime="tela" velicina={14} /> {t('Сва тела')}</button>
     </div>
     <select bind:value={tip} aria-label={t('Врста')}>
       <option value="sve">{t('Све врсте')}</option>
@@ -98,12 +99,12 @@
               <a class="telo" href="/telo/{k.telo.id}">{k.telo.naziv}</a>
               <span>·</span>
               {#if k.vrsta === 'sednica'}
-                <span>{t('седница')} {k.redni_broj}/{k.godina}, {datum(k.datum)}</span>
+                <span class="red tiho"><Ikona ime="kalendar" velicina={13} /> {t('седница')} {k.redni_broj}/{k.godina}, {datum(k.datum)}</span>
               {:else}
-                <span>{t(TIP[k.dokument.tip])}</span>
+                <span class="red tiho"><Ikona ime="dokument" velicina={13} /> {t(TIP[k.dokument.tip])}</span>
               {/if}
               <span class="razmak"></span>
-              <span class="kada" title={t('Објављено')}>{datumVreme(k.vreme)}</span>
+              <span class="kada red tiho" title={t('Објављено')}><Ikona ime="sat" velicina={13} /> {datumVreme(k.vreme)}</span>
             </div>
             {#if k.vrsta === 'sednica'}
               <h2>{k.telo.naziv}, {t('седница')} {datum(k.datum)}</h2>
@@ -166,4 +167,5 @@
     .dok { flex-direction: column; gap: 0; }
     .naslov-dok { white-space: normal; }
   }
+  .red.tiho { gap: 0.3rem; display: inline-flex; }
 </style>
