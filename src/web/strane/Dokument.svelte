@@ -8,6 +8,7 @@
   import Verodostojan from '../komponente/Verodostojan.svelte';
   import Neslaganja from '../komponente/Neslaganja.svelte';
   import UnetoRucno from '../komponente/UnetoRucno.svelte';
+  import { otvoriDokument, pregledStanje } from '../lib/pregled.svelte';
 
   let { id }: { id: string } = $props();
   let p = $state<any>(null);
@@ -19,6 +20,17 @@
     api.get<any>(`/dokumenti/${id}`).then((r) => (p = r)).catch((g) => (greska = g.message));
   }
   ucitaj();
+
+  // Posle zatvaranja pregleda osveži broj i spisak onih koji su videli.
+  let zatvaranja = pregledStanje.zatvaranja;
+  $effect(() => {
+    if (pregledStanje.zatvaranja !== zatvaranja) { zatvaranja = pregledStanje.zatvaranja; ucitaj(); if (videlo) ucitajVidelo(); }
+  });
+
+  let videlo = $state<any>(null);
+  let prikaziVidelo = $state(false);
+  function ucitajVidelo() { api.get<any>(`/dokumenti/${id}/videlo`).then((r) => (videlo = r)); }
+  function prebaciVidelo() { prikaziVidelo = !prikaziVidelo; if (prikaziVidelo && !videlo) ucitajVidelo(); }
 
   const d = $derived(p?.dokument);
   const ja = $derived(sesija.ja?.korisnik.id);
@@ -55,13 +67,46 @@
         {#if d.opis}<p>{d.opis}</p>{/if}
         {#if d.status === 'objavljena'}<Verodostojan okaceno={d.okaceno} potvrdio={d.potvrdio?.ime} />{/if}
         <div class="red akcije">
-          <button class="glavno" disabled title={t('Преглед са жигом стиже у следећој фази прототипа.')}><Ikona ime="oko" velicina={14} /> {t('Отвори преглед')}</button>
+          <button class="glavno" onclick={() => otvoriDokument(d.id)}><Ikona ime="oko" velicina={14} /> {t('Отвори преглед')}</button>
+          {#if d.ima_izvorni && d.ja_sam_kacilac}<a class="dugme" href="/api/dokumenti/{d.id}/izvorni" download><Ikona ime="preuzmi" velicina={14} /> {t('Изворни фајл')}</a>{/if}
           {#if d.dozvoli_preuzimanje}<span class="sitno red"><Ikona ime="preuzmi" velicina={14} /> {t('Преузимање је дозвољено (са жигом).')}</span>{:else}<span class="sitno red"><Ikona ime="oko" velicina={14} /> {t('Само преглед, без преузимања.')}</span>{/if}
           <span class="razmak"></span>
-          <span class="sitno red"><Ikona ime="ljudi" velicina={14} /> {t(mnozina(p.videlo, 'особа је отворила документ', 'особе су отвориле документ', 'особа је отворило документ'))}</span>
+          <button class="tiho" onclick={prebaciVidelo} aria-expanded={prikaziVidelo}><Ikona ime="ljudi" velicina={14} /> {t('Видело')} {t(mnozina(p.videlo, 'особа', 'особе', 'особа'))}</button>
         </div>
       </div>
     </div>
+
+    {#if pregledStanje.greska}<p class="traka crvena">{pregledStanje.greska}</p>{/if}
+
+    {#if prikaziVidelo}
+      <section class="kartica videlo">
+        <h2 class="red"><Ikona ime="ljudi" velicina={20} /> {t('Ко је видео документ')}</h2>
+        {#if !videlo}<p class="sitno">{t('Учитавање…')}</p>{:else}
+          {#if videlo.zahteva_potvrdu}<p class="sitno">{t('Документ захтева потврду читања.')} ✓ {t('прочитао/ла')} · ◐ {t('погледао/ла')}</p>{/if}
+          <table>
+            <thead><tr><th>{t('Име')}</th><th>{t('Тело')}</th><th>{t('Прво отварање')}</th><th>{t('Последње')}</th>{#if videlo.zahteva_potvrdu}<th>{t('Читање')} (v{videlo.verzija})</th>{/if}</tr></thead>
+            <tbody>
+              {#each videlo.lista as o}
+                <tr>
+                  <td>{o.ime}</td>
+                  <td class="sitno">{o.telo ?? '·'}</td>
+                  <td>{datumVreme(o.prvo)}</td>
+                  <td>{datumVreme(o.poslednje)}{#if o.otvaranja > 1} <span class="sitno">({o.otvaranja}×)</span>{/if}</td>
+                  {#if videlo.zahteva_potvrdu}
+                    <td>
+                      {#if o.status === 'procitao'}<span class="oznaka zelena">✓ {t('прочитао/ла')}</span>
+                      {:else if o.status === 'pogledao'}<span class="oznaka zuta">◐ {t('погледао/ла')}</span>
+                      {:else if o.prethodna}<span class="oznaka">{t('потврдио/ла претходну верзију')} (v{o.prethodna})</span>
+                      {:else}<span class="sitno">{t('није се изјаснио/ла')}</span>{/if}
+                    </td>
+                  {/if}
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        {/if}
+      </section>
+    {/if}
 
     {#if d.povucen}
       <p class="traka crvena"><Ikona ime="povuceno" velicina={14} /> <strong>{t('Повучено')} {datum(d.povucen_vreme)}.</strong> {d.povucen_razlog}</p>
@@ -169,6 +214,8 @@
   .opis p { margin: 0.3rem 0; }
   .broj { font-family: var(--serif); color: var(--osnova-2); }
   .akcije { margin-top: 0.9rem; }
+  .videlo { margin-bottom: 1rem; }
+  .videlo h2 { margin-top: 0; }
   .cenzura { border-color: #e2d2ad; background: var(--akcent-svetao); margin-bottom: 1rem; }
   .cenzura p { margin: 0 0 0.5rem; }
   .cenzura table { margin: 0.6rem 0; background: var(--povrsina); }

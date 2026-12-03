@@ -132,3 +132,10 @@ h2.red, h3.red { gap: 0.5rem; }
 h2.red .ikona { color: var(--akcent); }
 summary .ikona { color: var(--tekst-2); margin-right: 0.2em; }
 .traka .ikona { margin-right: 0.25em; }
+
+/* Pregled dokumenta: zaključan skrol ispod, a bez štampe kada preuzimanje nije dozvoljeno. */
+body.pregled-otvoren { overflow: hidden; }
+@media print {
+  body.bez-stampe * { display: none !important; }
+  body.bez-stampe::after { content: 'Штампа овог документа није дозвољена. / Štampa ovog dokumenta nije dozvoljena.'; display: block; padding: 2rem; font: 16px sans-serif; }
+}

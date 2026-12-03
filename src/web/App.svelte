@@ -8,6 +8,9 @@
   import Nalozi from './strane/Nalozi.svelte';
   import Pocetna from './strane/Pocetna.svelte';
   import NijePronadjeno from './strane/NijePronadjeno.svelte';
+  import Pregled from './komponente/Pregled.svelte';
+  import { pregledStanje, proveriNeizjasnjene } from './lib/pregled.svelte';
+  import { jeAdmin } from './lib/sesija.svelte';
   import Tela from './strane/Tela.svelte';
   import Telo from './strane/Telo.svelte';
   import Sednica from './strane/Sednica.svelte';
@@ -41,6 +44,13 @@
     return { komponenta: NijePronadjeno, parametri: {} };
   });
 
+  // Pregled koji čeka izjašnjenje o čitanju se vraća pri svakom učitavanju aplikacije.
+  let provereniNeizjasnjeni = false;
+  $effect(() => {
+    if (sesija.ja && !jeAdmin() && !provereniNeizjasnjeni) { provereniNeizjasnjeni = true; proveriNeizjasnjene(); }
+    if (!sesija.ja) provereniNeizjasnjeni = false;
+  });
+
   // Usmeravanje prema stanju sesije.
   $effect(() => {
     if (!sesija.ucitano) return;
@@ -64,6 +74,10 @@
       <izbor.komponenta {...izbor.parametri} />
     {/key}
   </main>
+{/if}
+
+{#if sesija.ja && pregledStanje.podaci}
+  {#key pregledStanje.podaci.kod}<Pregled podaci={pregledStanje.podaci} />{/key}
 {/if}
 
 {#if poruka.tekst}
