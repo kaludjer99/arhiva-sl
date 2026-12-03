@@ -107,13 +107,22 @@ CREATE TABLE glas (
   glas TEXT NOT NULL CHECK (glas IN ('za', 'protiv', 'uzdrzan', 'nije_glasao'))
 );
 
+-- PROTOTIP: fajlovi su u D1, podeljeni na delove (D1 ograničava jednu SQL naredbu na 100 KB).
+-- U produkciji: šifrovani u S3 sa Object Lock (docs/PRODUKCIJA.md).
 CREATE TABLE fajl (
   id INTEGER PRIMARY KEY,
   mime TEXT NOT NULL,
   ime TEXT NOT NULL,
   velicina INTEGER NOT NULL,
-  sha256 TEXT NOT NULL,
-  sadrzaj BLOB NOT NULL
+  sha256 TEXT NOT NULL
+);
+
+CREATE TABLE fajl_deo (
+  id INTEGER PRIMARY KEY,
+  fajl_id INTEGER NOT NULL REFERENCES fajl(id),
+  redni INTEGER NOT NULL,
+  sadrzaj BLOB NOT NULL,
+  UNIQUE (fajl_id, redni)
 );
 
 CREATE TABLE dokument (
