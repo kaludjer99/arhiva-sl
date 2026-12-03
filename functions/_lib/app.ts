@@ -1,0 +1,35 @@
+import { Hono } from 'hono';
+import { HTTPException } from 'hono/http-exception';
+import { Greska, type App } from './tipovi';
+import { demo, imaProlaz } from './rute/demo';
+import { ja } from './rute/ja';
+
+export const app = new Hono<App>().basePath('/api');
+
+// Bezbednosna zaglavlja za sve API odgovore. Dokumenti se nikad ne keširaju.
+app.use('*', async (c, next) => {
+  // Izmene samo iz naše aplikacije: prilagođeno zaglavlje ne može da se pošalje sa drugog sajta bez CORS dozvole.
+  if (c.req.method !== 'GET' && c.req.method !== 'HEAD' && c.req.header('X-Arhiva') !== '1') {
+    throw new Greska(403, 'Zahtev odbijen.');
+  }
+  await next();
+  c.header('Cache-Control', 'no-store');
+  c.header('X-Content-Type-Options', 'nosniff');
+  c.header('Referrer-Policy', 'no-referrer');
+  c.header('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
+});
+
+app.route('/demo', demo);
+
+// Sve ostalo zahteva demo lozinku (prolaz), a zatim i sesiju (u svakoj grupi ruta).
+app.use('*', imaProlaz);
+app.route('/ja', ja);
+
+app.notFound((c) => c.json({ greska: 'Nepostojeća adresa.' }, 404));
+
+app.onError((err, c) => {
+  if (err instanceof Greska) return c.json({ greska: err.message, kod: err.kod }, err.status);
+  if (err instanceof HTTPException) return c.json({ greska: err.message }, err.status);
+  console.error(err);
+  return c.json({ greska: 'Greška na serveru.' }, 500);
+});

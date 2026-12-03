@@ -1,0 +1,97 @@
+// Ko sme šta. Čiste funkcije bez zavisnosti od Cloudflare-a; server ih poziva na svakoj ruti.
+
+export type Uloga = 'korisnik' | 'admin';
+export type StatusObjave = 'nacrt' | 'ceka_potvrdu' | 'objavljena' | 'vracena';
+
+export interface Akter {
+  id: number;
+  uloga: Uloga;
+  aktivan: boolean;
+  zakljucan: boolean;
+  /** ID-jevi tela čiji je trenutno član (samo za korisnike). */
+  tela: number[];
+}
+
+export interface ObjekatObjave {
+  teloId: number;
+  status: StatusObjave;
+  okacioId: number;
+}
+
+export function mozeDaRadi(a: Akter): boolean {
+  return a.aktivan && !a.zakljucan;
+}
+
+export function jeClan(a: Akter, teloId: number): boolean {
+  return a.uloga === 'korisnik' && a.tela.includes(teloId);
+}
+
+/**
+ * Da li korisnik sme da vidi sadržaj (sednice ili dokumenta).
+ * Admin nikad ne vidi sadržaj. Objavljeno vide svi korisnici.
+ * Nacrt vidi samo kačilac. "Čeka potvrdu" i "vraćeno" vide kačilac i članovi tela.
+ */
+export function mozeDaVidiSadrzaj(a: Akter, o: ObjekatObjave): boolean {
+  if (!mozeDaRadi(a) || a.uloga !== 'korisnik') return false;
+  switch (o.status) {
+    case 'objavljena':
+      return true;
+    case 'nacrt':
+      return o.okacioId === a.id;
+    case 'ceka_potvrdu':
+    case 'vracena':
+      return o.okacioId === a.id || jeClan(a, o.teloId);
+  }
+}
+
+/** Da li admin vidi metapodatke objekta (bez naslova i sadržaja). Nacrte ne vidi niko osim kačioca. */
+export function adminVidiMetapodatke(a: Akter, o: ObjekatObjave): boolean {
+  return mozeDaRadi(a) && a.uloga === 'admin' && o.status !== 'nacrt';
+}
+
+export function mozeDaKaci(a: Akter, teloId: number): boolean {
+  return mozeDaRadi(a) && jeClan(a, teloId);
+}
+
+export type RazlogOdbijanja =
+  | 'nije_korisnik'
+  | 'nije_clan'
+  | 'sam_sebi'
+  | 'nije_na_potvrdi'
+  | 'premalo_clanova';
+
+/** Potvrda ili vraćanje objave: drugi član istog tela, ne kačilac. */
+export function mozeDaPotvrdi(a: Akter, o: ObjekatObjave, brojClanovaTela: number): RazlogOdbijanja | null {
+  if (!mozeDaRadi(a) || a.uloga !== 'korisnik') return 'nije_korisnik';
+  if (o.status !== 'ceka_potvrdu') return 'nije_na_potvrdi';
+  if (!jeClan(a, o.teloId)) return 'nije_clan';
+  if (o.okacioId === a.id) return 'sam_sebi';
+  if (brojClanovaTela < 2) return 'premalo_clanova';
+  return null;
+}
+
+/** Upravljanje nalozima, članstvom i telima: samo admin. */
+export function mozeDaUpravlja(a: Akter): boolean {
+  return mozeDaRadi(a) && a.uloga === 'admin';
+}
+
+/** Spisak članova tela (sa istorijom) vide članovi tog tela i admini. */
+export function mozeDaVidiClanove(a: Akter, teloId: number): boolean {
+  if (!mozeDaRadi(a)) return false;
+  return a.uloga === 'admin' || jeClan(a, teloId);
+}
+
+/** Izvorni fajl (docx, jpg) može da preuzme samo kačilac. */
+export function mozeIzvorniFajl(a: Akter, okacioId: number): boolean {
+  return mozeDaRadi(a) && a.uloga === 'korisnik' && a.id === okacioId;
+}
+
+/** Preuzimanje PDF-a sa žigom: ako je dozvoljeno, ili kačiocu. */
+export function mozeDaPreuzme(a: Akter, dozvoljeno: boolean, okacioId: number): boolean {
+  return mozeDaRadi(a) && a.uloga === 'korisnik' && (dozvoljeno || a.id === okacioId);
+}
+
+/** Prijava neslaganja: bilo koji korisnik koji vidi objekat. */
+export function mozeDaPrijaviNeslaganje(a: Akter, o: ObjekatObjave): boolean {
+  return mozeDaVidiSadrzaj(a, o) && o.status === 'objavljena';
+}

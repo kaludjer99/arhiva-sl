@@ -1,0 +1,75 @@
+<script lang="ts">
+  import { ruta, idi, poklopi, poruka } from './lib/ruter.svelte';
+  import { sesija, ucitajSesiju } from './lib/sesija.svelte';
+  import { kadIstekneSesija } from './lib/api';
+  import { t, postaviPismo, podesavanja } from './lib/pismo.svelte';
+  import Zaglavlje from './komponente/Zaglavlje.svelte';
+  import Prolaz from './strane/Prolaz.svelte';
+  import Nalozi from './strane/Nalozi.svelte';
+  import Pocetna from './strane/Pocetna.svelte';
+  import NijePronadjeno from './strane/NijePronadjeno.svelte';
+
+  postaviPismo(podesavanja.pismo);
+
+  kadIstekneSesija((g) => {
+    if (g.kod === 'prolaz') { sesija.prolaz = false; sesija.ja = null; idi('/prolaz', true); }
+    else if (g.kod === 'sesija') { sesija.ja = null; idi('/nalozi', true); }
+  });
+
+  ucitajSesiju();
+
+  // Rute: [šablon, komponenta]. Sve osim /prolaz i /nalozi zahteva prijavu.
+  const rute: [string, any][] = [
+    ['/', Pocetna],
+  ];
+
+  const izbor = $derived.by(() => {
+    for (const [s, k] of rute) {
+      const p = poklopi(s, ruta.putanja);
+      if (p) return { komponenta: k, parametri: p };
+    }
+    return { komponenta: NijePronadjeno, parametri: {} };
+  });
+
+  // Usmeravanje prema stanju sesije.
+  $effect(() => {
+    if (!sesija.ucitano) return;
+    const p = ruta.putanja;
+    if (!sesija.prolaz) { if (p !== '/prolaz') idi('/prolaz', true); return; }
+    if (!sesija.ja) { if (p !== '/nalozi') idi('/nalozi', true); return; }
+    if (p === '/prolaz' || p === '/nalozi') idi('/', true);
+  });
+</script>
+
+{#if !sesija.ucitano}
+  <div class="ucitavanje">{t('Учитавање…')}</div>
+{:else if ruta.putanja === '/prolaz'}
+  <Prolaz />
+{:else if ruta.putanja === '/nalozi'}
+  <Nalozi />
+{:else if sesija.ja}
+  <Zaglavlje />
+  <main>
+    {#key ruta.putanja}
+      <izbor.komponenta {...izbor.parametri} />
+    {/key}
+  </main>
+{/if}
+
+{#if poruka.tekst}
+  <div class="obavest" role="alert">
+    <span>{poruka.tekst}</span>
+    <button class="tiho" onclick={() => (poruka.tekst = null)}>{t('У реду')}</button>
+  </div>
+{/if}
+
+<style>
+  .ucitavanje { padding: 4rem; text-align: center; color: var(--tekst-2); }
+  .obavest {
+    position: fixed; left: 50%; bottom: 5.5rem; transform: translateX(-50%); z-index: 1000;
+    background: var(--osnova); color: #fff; padding: 0.7rem 0.8rem 0.7rem 1.1rem; border-radius: var(--r);
+    display: flex; gap: 1rem; align-items: center; max-width: calc(100vw - 2rem);
+  }
+  .obavest button { color: #fff; }
+  .obavest button:hover { background: var(--osnova-2); }
+</style>
