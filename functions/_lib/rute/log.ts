@@ -46,19 +46,31 @@ log.get('/log', async (c) => {
   const maks = jeAdmin && q.csv ? 5000 : 50;
   const limit = Math.min(maks, Math.max(1, Number(q.limit ?? 50)));
   const strana = Math.max(1, Number(q.strana ?? 1));
+  // D1 štednja: COUNT(*) čita svaki red koji broji. Ukupno se računa samo za prvu stranu (klijent ga pamti),
+  // bez filtera iz MAX(id) (log se ne briše, ID-jevi idu redom), a sa filterima najviše do MAKS_BROJ.
+  const MAKS_BROJ = 1000;
+  const brojanje = strana > 1 && !q.csv
+    ? db.prepare('SELECT NULL AS n')
+    : !uslovi.length
+      ? db.prepare('SELECT COALESCE(MAX(id), 0) AS n FROM log')
+      : db.prepare(`SELECT COUNT(*) AS n FROM (SELECT 1 FROM log l ${gde} LIMIT ${MAKS_BROJ + 1})`).bind(...par);
   const [redovi, ukupno] = await db.batch([
     db.prepare(`SELECT l.id, l.vreme, l.korisnik_id, l.akcija, l.telo_id, l.dokument_id, l.dokument_broj, l.verzija, l.ip, l.zemlja, l.uredjaj, l.podaci,
                        k.ime || ' ' || k.prezime AS korisnik, t.oznaka AS telo
                 FROM log l LEFT JOIN korisnik k ON k.id = l.korisnik_id LEFT JOIN telo t ON t.id = l.telo_id
                 ${gde} ORDER BY l.id ${smer} LIMIT ? OFFSET ?`).bind(...par, limit, (strana - 1) * limit),
-    db.prepare(`SELECT COUNT(*) AS n FROM log l ${gde}`).bind(...par),
+    brojanje,
   ]);
   const R = (redovi.results as { podaci: string; ip: string | null }[]).map((r) => ({ ...r, podaci: JSON.parse(r.podaci || '{}'), ip: jeAdmin ? r.ip : undefined }));
-  return c.json({ redovi: R, ukupno: (ukupno.results as { n: number }[])[0].n, strana, limit });
+  const n = (ukupno.results as { n: number | null }[])[0].n;
+  return c.json({ redovi: R, ukupno: n, vise_od: n !== null && n > MAKS_BROJ && uslovi.length ? MAKS_BROJ : null, strana, limit });
 });
 
 /** Za filtere: akcije, osobe, tela. */
+// D1 štednja: spisak akcija i zemalja traži prolaz kroz ceo log, pa se drži u memoriji izolata 10 minuta.
+let izboriKes: { vreme: number; podaci: unknown } | null = null;
 log.get('/log/izbori', samoAdmin, async (c) => {
+  if (izboriKes && Date.now() - izboriKes.vreme < 10 * 60_000) return c.json(izboriKes.podaci);
   const db = c.env.DB;
   const [akcije, osobe, tela, zemlje] = await db.batch([
     db.prepare('SELECT akcija, COUNT(*) AS n FROM log GROUP BY akcija ORDER BY akcija'),
@@ -66,7 +78,9 @@ log.get('/log/izbori', samoAdmin, async (c) => {
     db.prepare('SELECT id, naziv, oznaka FROM telo ORDER BY id'),
     db.prepare('SELECT DISTINCT zemlja FROM log WHERE zemlja IS NOT NULL ORDER BY zemlja'),
   ]);
-  return c.json({ akcije: akcije.results, osobe: osobe.results, tela: tela.results, zemlje: (zemlje.results as { zemlja: string }[]).map((z) => z.zemlja) });
+  const podaci = { akcije: akcije.results, osobe: osobe.results, tela: tela.results, zemlje: (zemlje.results as { zemlja: string }[]).map((z) => z.zemlja) };
+  izboriKes = { vreme: Date.now(), podaci };
+  return c.json(podaci);
 });
 
 /** Sirovi lanac (samo polja koja ulaze u hash) za proveru u pregledaču, u delovima. */

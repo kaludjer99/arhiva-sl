@@ -13,7 +13,8 @@
 
   // Broj nepročitanih: pri promeni strane i svakog minuta.
   $effect(() => { ruta.putanja; osveziBroj(); });
-  const tajmer = setInterval(osveziBroj, 60_000);
+  // D1 štednja: broj se osvežava jednom u minuti i samo dok je kartica vidljiva.
+  const tajmer = setInterval(() => { if (!document.hidden) osveziBroj(); }, 60_000);
   onDestroy(() => clearInterval(tajmer));
 
   async function prebaci() {

@@ -94,15 +94,24 @@ export function kljucStanja(v: VidljivaVerzija): string {
 }
 
 export type Imena = Map<number, string>;
+// D1 štednja: imena i tela se retko menjaju, a traže ih skoro sve strane, pa se drže u memoriji izolata 60 s.
+const KES_MS = 60_000;
+let imenaKes: { vreme: number; m: Imena } | null = null;
+let telaKes: { vreme: number; m: Map<number, Telo> } | null = null;
+
 export async function imena(db: D1Database): Promise<Imena> {
+  if (imenaKes && Date.now() - imenaKes.vreme < KES_MS) return imenaKes.m;
   const r = await sve<{ id: number; ime: string; prezime: string }>(db, 'SELECT id, ime, prezime FROM korisnik');
-  return new Map(r.map((k) => [k.id, `${k.ime} ${k.prezime}`]));
+  imenaKes = { vreme: Date.now(), m: new Map(r.map((k) => [k.id, `${k.ime} ${k.prezime}`])) };
+  return imenaKes.m;
 }
 
 export interface Telo { id: number; naziv: string; oznaka: string; status: string }
 export async function tela(db: D1Database): Promise<Map<number, Telo>> {
+  if (telaKes && Date.now() - telaKes.vreme < KES_MS) return telaKes.m;
   const r = await sve<Telo>(db, 'SELECT id, naziv, oznaka, status FROM telo');
-  return new Map(r.map((t) => [t.id, t]));
+  telaKes = { vreme: Date.now(), m: new Map(r.map((t) => [t.id, t])) };
+  return telaKes.m;
 }
 
 function osoba(im: Imena, id: number | null) {

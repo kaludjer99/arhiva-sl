@@ -22,20 +22,28 @@ export function poslednjaGranicaResetovanja(sad = new Date()): string {
   return new Date(granica).toISOString();
 }
 
-/** Naredbe koje vraćaju početno stanje. Aktivne sesije posetilaca ostaju (da reset ne odjavi onoga ko je u sistemu). */
+/**
+ * Naredbe koje vraćaju početno stanje, štedljivo prema D1 ograničenjima (besplatan plan: 100.000 upisanih redova dnevno).
+ * Ne briše se i ne upisuje sve iznova: briše se samo ono što je posle seed-a dodato, a vraćaju se samo promenjeni redovi
+ * (poređenje celih redova sa kopijom seed_<tabela> preko EXCEPT). Ako se ništa nije menjalo, reset ne upisuje ništa.
+ * Aktivne sesije posetilaca ostaju (da reset ne odjavi onoga ko je u sistemu).
+ * dokument_fts se u radu ne menja (kačenje ništa ne čuva), pa se ne dira.
+ */
 function naredbeReseta(db: D1Database, t: string): D1PreparedStatement[] {
   const n: D1PreparedStatement[] = [db.prepare('PRAGMA defer_foreign_keys = on')];
   for (const tab of TABELE_ZA_RESET) {
-    if (tab === 'sesija') {
-      n.push(db.prepare('DELETE FROM sesija WHERE id IN (SELECT id FROM seed_sesija) OR ponistena = 1 OR istice <= ?').bind(t));
-      n.push(db.prepare('INSERT INTO sesija SELECT * FROM seed_sesija'));
-    } else if (tab === 'dokument_fts') {
-      n.push(db.prepare('DELETE FROM dokument_fts'));
-      n.push(db.prepare('INSERT INTO dokument_fts (tekst, dokument_id, verzija_id, stanje) SELECT tekst, dokument_id, verzija_id, stanje FROM seed_dokument_fts'));
-    } else {
-      n.push(db.prepare(`DELETE FROM ${tab}`));
-      n.push(db.prepare(`INSERT INTO ${tab} SELECT * FROM seed_${tab}`));
+    if (tab === 'dokument_fts') continue;
+    if (tab === 'log') {
+      // Log je samo za dopisivanje: posle seed-a se samo dodaje.
+      n.push(db.prepare('DELETE FROM log WHERE id > (SELECT COALESCE(MAX(id), 0) FROM seed_log)'));
+      continue;
     }
+    // 1. Redovi dodati posle seed-a (za sesije: samo završene, aktivne ostaju).
+    if (tab === 'sesija') n.push(db.prepare('DELETE FROM sesija WHERE id NOT IN (SELECT id FROM seed_sesija) AND (ponistena = 1 OR istice <= ?)').bind(t));
+    else n.push(db.prepare(`DELETE FROM ${tab} WHERE id NOT IN (SELECT id FROM seed_${tab})`));
+    // 2. Seed redovi koji su izmenjeni: brišu se i vraćaju iz kopije.
+    n.push(db.prepare(`DELETE FROM ${tab} WHERE id IN (SELECT id FROM (SELECT * FROM ${tab} EXCEPT SELECT * FROM seed_${tab}) WHERE id IN (SELECT id FROM seed_${tab}))`));
+    n.push(db.prepare(`INSERT INTO ${tab} SELECT * FROM seed_${tab} WHERE id NOT IN (SELECT id FROM ${tab})`));
   }
   return n;
 }
@@ -49,7 +57,10 @@ export async function resetuj(db: D1Database, m: MetaZahteva | null, razlog: 'no
   const stari = await jedan<{ vrednost: string }>(db, "SELECT vrednost FROM demo_stanje WHERE kljuc = 'poslednji_reset'");
   const zauzmi = await db.prepare("UPDATE demo_stanje SET vrednost = ? WHERE kljuc = 'poslednji_reset' AND vrednost = ?").bind(t, stari?.vrednost ?? '').run();
   if (!zauzmi.meta.changes) return false;
-  await db.batch(naredbeReseta(db, t));
+  const r = await db.batch(naredbeReseta(db, t));
+  const upisano = r.reduce((z, x) => z + (x.meta.rows_written ?? 0), 0);
+  const procitano = r.reduce((z, x) => z + (x.meta.rows_read ?? 0), 0);
+  console.log(`demo reset (${razlog}): upisano redova ${upisano}, pročitano ${procitano}`);
   // Korisnik koji je resetovao možda više ne postoji u vraćenim podacima samo ako je nov; demo nalozi uvek postoje.
   await upisiLog(db, m, { korisnik_id: korisnikId, akcija: 'demo_reset', podaci: { razlog } });
   sledecaProvera = 0;

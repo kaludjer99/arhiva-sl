@@ -37,7 +37,12 @@
     ucitavam = true; greska = '';
     const p = upit();
     history.replaceState(null, '', '/log' + (p.size ? '?' + p : ''));
-    try { rez = await api.get(`/log?${p}`); } catch (g: any) { greska = g.message; } finally { ucitavam = false; }
+    try {
+      const r = await api.get<any>(`/log?${p}`);
+      // Ukupno server računa samo za prvu stranu (štednja D1 čitanja); za ostale se zadržava.
+      if (r.ukupno === null) { r.ukupno = rez?.ukupno ?? 0; r.vise_od = rez?.vise_od ?? null; }
+      rez = r;
+    } catch (g: any) { greska = g.message; } finally { ucitavam = false; }
   }
   $effect(() => { JSON.stringify(f); ucitaj(); });
 
@@ -61,6 +66,7 @@
   const imeOsobe = (id: string) => izbori?.osobe.find((o: any) => String(o.id) === id)?.ime ?? `#${id}`;
   const oznakaTela = (id: string) => izbori?.tela.find((o: any) => String(o.id) === id)?.oznaka ?? `#${id}`;
   const strane = $derived(rez ? Math.max(1, Math.ceil(rez.ukupno / rez.limit)) : 1);
+  const imaSledecu = $derived(rez ? (rez.vise_od ? rez.redovi.length === rez.limit : f.strana < strane) : false);
   const opisPodataka = (p: Record<string, unknown>) => Object.entries(p).filter(([, v]) => v !== null && v !== '').map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`).join(' · ');
 
   let izvozim = $state(false);
@@ -71,7 +77,7 @@
       preuzmiCsv(`arhiva-sl-log-${new Date().toISOString().slice(0, 10)}.csv`,
         ['id', 'vreme', 'osoba', 'akcija', 'telo', 'dokument', 'verzija', 'ip', 'zemlja', 'uredjaj', 'podaci'],
         r.redovi.map((l: any) => [l.id, l.vreme, l.korisnik, l.akcija, l.telo, l.dokument_broj, l.verzija, l.ip, l.zemlja, l.uredjaj, JSON.stringify(l.podaci)]));
-      if (r.ukupno > r.redovi.length) alert(t(`Извезено је првих ${r.redovi.length} од ${r.ukupno} записа. Сузите филтере за потпун извоз.`));
+      if (r.vise_od || r.ukupno > r.redovi.length) alert(t(`Извезено је првих ${r.redovi.length} од ${r.ukupno} записа. Сузите филтере за потпун извоз.`));
     } finally { izvozim = false; }
   }
 </script>
@@ -147,7 +153,7 @@
   {#if greska}<p class="traka crvena">{greska}</p>{/if}
   {#if rez}
     <div class="red info">
-      <span class="sitno">{rez.ukupno.toLocaleString('sr-RS')} {t('записа')}{#if ucitavam} · {t('учитавам…')}{/if}</span>
+      <span class="sitno">{rez.vise_od ? `${t('више од')} ${rez.vise_od.toLocaleString('sr-RS')}` : rez.ukupno.toLocaleString('sr-RS')} {t('записа')}{#if ucitavam} · {t('учитавам…')}{/if}</span>
       <span class="razmak"></span>
       <button class="tiho" onclick={() => { f.sort = f.sort === 'desc' ? 'asc' : 'desc'; f.strana = 1; }}>{f.sort === 'desc' ? t('Најновије прво') : t('Најстарије прво')} ⇅</button>
     </div>
@@ -180,11 +186,11 @@
         </tbody>
       </table>
     </div>
-    {#if strane > 1}
+    {#if f.strana > 1 || imaSledecu}
       <nav class="red stranice" aria-label={t('Странице')}>
         <button disabled={f.strana <= 1} onclick={() => (f.strana -= 1)}><Ikona ime="nazad" /> {t('Претходна')}</button>
-        <span class="sitno">{f.strana} / {strane}</span>
-        <button disabled={f.strana >= strane} onclick={() => (f.strana += 1)}>{t('Следећа')} <Ikona ime="strelica" /></button>
+        <span class="sitno">{f.strana}{rez.vise_od ? '' : ` / ${strane}`}</span>
+        <button disabled={!imaSledecu} onclick={() => (f.strana += 1)}>{t('Следећа')} <Ikona ime="strelica" /></button>
       </nav>
     {/if}
   {/if}

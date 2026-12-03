@@ -28,7 +28,7 @@ admin.get('/admin/pregled', async (c) => {
       (SELECT COUNT(*) FROM sednica WHERE status = 'ceka_potvrdu') AS ceka_potvrdu,
       (SELECT COUNT(*) FROM log WHERE akcija = 'otvaranje' AND vreme >= ?) AS otvaranja_dan,
       (SELECT COUNT(*) FROM log WHERE akcija = 'prijava_neuspesna' AND vreme >= ?) AS neuspesne_dan,
-      (SELECT COUNT(*) FROM log) AS zapisa`).bind(danas, danas),
+      (SELECT MAX(id) FROM log) AS zapisa`).bind(danas, danas),
     db.prepare(`SELECT u.id, u.vrsta, u.opis, u.vreme, u.korisnik_id, k.ime || ' ' || k.prezime AS korisnik FROM upozorenje u LEFT JOIN korisnik k ON k.id = u.korisnik_id WHERE u.reseno = 0 ORDER BY u.vreme DESC LIMIT 10`),
     db.prepare(`SELECT l.id, l.vreme, l.akcija, l.dokument_broj, l.zemlja, k.ime || ' ' || k.prezime AS korisnik, t.oznaka AS telo FROM log l LEFT JOIN korisnik k ON k.id = l.korisnik_id LEFT JOIN telo t ON t.id = l.telo_id ORDER BY l.id DESC LIMIT 12`),
     db.prepare('SELECT datum, log_id, simulirano FROM sidrenje ORDER BY id DESC LIMIT 1'),
@@ -218,6 +218,9 @@ admin.post('/admin/izvor', async (c) => {
 /** PROTOTIP: ručni reset demo podataka (isto što i noćni). Ne postoji u produkciji. */
 admin.post('/admin/demo-reset', async (c) => {
   if (c.env.DEMO_REZIM !== 'da') throw new Greska(404, 'Nepostojeća adresa.');
+  // D1 štednja: ručni reset najviše jednom u 5 minuta (svaki čita sve tabele radi poređenja).
+  const posl = await jedan<{ vrednost: string }>(c.env.DB, "SELECT vrednost FROM demo_stanje WHERE kljuc = 'poslednji_reset'");
+  if (posl && posl.vrednost > pre(5 * 60_000)) throw new Greska(429, 'Demo je upravo vraćen na početno stanje. Pokušajte ponovo za nekoliko minuta.');
   const ok = await resetuj(c.env.DB, meta(c), 'rucni', c.get('ja').id);
   return c.json({ ok });
 });

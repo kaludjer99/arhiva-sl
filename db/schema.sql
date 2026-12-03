@@ -350,3 +350,13 @@ CREATE TABLE demo_stanje (
   kljuc TEXT PRIMARY KEY,
   vrednost TEXT NOT NULL
 );
+
+-- Indeksi za čitanje: vidi db/indeksi.sql (isti sadržaj, za postojeće baze).
+CREATE INDEX sednica_telo ON sednica(telo_id);
+CREATE INDEX tacka_sednica ON tacka(sednica_id);
+CREATE INDEX glasanje_tacka ON glasanje(tacka_id);
+CREATE INDEX glas_glasanje ON glas(glasanje_id);
+CREATE INDEX verzija_dokument ON verzija(dokument_id);
+CREATE INDEX cenzura_deo_verzija ON cenzura_deo(verzija_id);
+CREATE INDEX cenzura_promena_deo ON cenzura_promena(deo_id);
+CREATE INDEX cenzura_stanje_verzija ON cenzura_stanje(verzija_id);
