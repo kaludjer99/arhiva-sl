@@ -125,16 +125,18 @@
   /* Meni su ikonice: naziv stoji uz izabranu, a kod ostalih se otvori pored ikonice i pomeri sledeće udesno.
      Otvoreni nazivi su slične širine (min-width): dok se jedan zatvara a drugi otvara, stavka ne pobegne ispod kursora. */
   @media (min-width: 761px) {
-    nav { overflow: hidden; }
+    /* Kratko čekanje pre širenja: usputan prelazak mišem preko menija ne pokreće ništa. Isto vreme važi i za zatvaranje, da se širine poklope. */
+    nav { --sirenje: 0.4s ease-in-out 0.15s; overflow: hidden; }
+    nav a { transition: background-color 0.3s ease 0.1s, color 0.3s ease 0.1s; }
     nav a { flex-shrink: 0; gap: 0; padding: 0.55rem 0.7rem; }
     nav a:focus-visible { outline-offset: -2px; }
-    nav .natpis { overflow: hidden; min-width: 0; max-width: 0; opacity: 0; transition: min-width 0.16s linear, max-width 0.16s linear, margin 0.16s linear, opacity 0.16s; }
+    nav .natpis { overflow: hidden; min-width: 0; max-width: 0; opacity: 0; transition: min-width var(--sirenje), max-width var(--sirenje), margin var(--sirenje), opacity var(--sirenje); }
     nav a:is(.aktivna, :hover, :focus-visible) .natpis { min-width: 6rem; max-width: 9.5rem; margin-left: 0.5rem; opacity: 1; }
   }
   @media (max-width: 1380px) { header.admin .ime { display: none; } header.admin .ja { padding: 0.25rem; } }
   @media (min-width: 761px) and (max-width: 1020px) { .logo span { display: none; } }
   @media (min-width: 761px) and (max-width: 1180px) { header.admin .logo span { display: none; } }
-  @media (prefers-reduced-motion: reduce) { nav .natpis { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { nav a, nav .natpis { transition: none !important; } }
   @media (max-width: 1100px) { .ime { display: none; } .ja { padding: 0.25rem; } }
   @media (max-width: 760px) {
     .unutra { flex-wrap: wrap; gap: 0.5rem; padding: 0.4rem 0.9rem; }

@@ -13,7 +13,7 @@ import { zbirGlasova } from '../../src/core/pomocno';
 import { TABELE_ZA_RESET } from '../../functions/_lib/demo/tabele';
 import { lok, plusDana, rng, p, st, tekstBlokova, type Blok } from './model';
 import { KORISNICI, TELA, SEDNICE, SAMOSTALNI, GOST, SADA, type SednicaDef, type OdlukaDef, type PrilogDef, type GlasanjeDef } from './podaci';
-import { napraviKontakte } from './adresar';
+import { napraviKontakte, PROGRAMSKE_GRUPE } from './adresar';
 import { nacrtaj, uJpeg, slicica, pdfOdStrana, pdfOdSlike, listaPrisutnih, docx, type Zaglavlje } from './crtanje';
 
 const R = rng(20261203);
@@ -670,6 +670,14 @@ function ostalo() {
   for (const k2 of KORISNICI.filter((x) => x.uloga === 'korisnik' && !x.redosled)) {
     for (const t of R.promesaj(TELA).slice(0, R.ceo(0, 2))) if (!k2.tela.some((c2) => c2.oznaka === t.oznaka)) prati(k2.id, t.oznaka);
   }
+  // Programske grupe. PROTOTIP: demo sednice nisu pisane za određenu grupu, pa je raspored samo primer.
+  PROGRAMSKE_GRUPE.forEach((naziv, i) => dodaj('programska_grupa', { id: i + 1, telo_id: teloPo.PG.id, naziv }));
+  const grupa = (naziv: string) => PROGRAMSKE_GRUPE.indexOf(naziv) + 1;
+  for (const [rb, naziv] of [[1, 'Просвета и наука'], [2, 'Култура'], [3, 'Локална самоуправа']] as const) {
+    const s = T.sednica.find((x) => x.telo_id === teloPo.PG.id && x.redni_broj === rb)!;
+    dodaj('grupa_objava', { id: rb, grupa_id: grupa(naziv), sednica_id: s.id, dokument_id: null });
+  }
+  ['Просвета и наука', 'Здравство'].forEach((naziv, i) => dodaj('pracenje_grupe', { id: i + 1, korisnik_id: 3, grupa_id: grupa(naziv), prati: 1, vreme: '2026-06-01T10:00:00Z' }));
   // Fid: stariji objavljeni unosi su već viđeni
   for (const k2 of KORISNICI.filter((x) => x.uloga === 'korisnik')) {
     for (const s of T.sednica ?? []) if ((s.potvrdjeno as string | null) && (s.potvrdjeno as string) < '2026-11-15') dodaj('fid_videno', { id: id('fid_videno'), korisnik_id: k2.id, kljuc: `sednica:${s.id}`, vreme: plusDana(s.potvrdjeno as string, 2) });
@@ -677,19 +685,18 @@ function ostalo() {
   }
 }
 
-/** Adresar za bazu koja je napunjena pre njegovog uvođenja: ista tabela i isti podaci, bez brisanja. */
-function dopunaAdresara(): string {
-  const tabela = readFileSync('db/schema.sql', 'utf8').replace(/\r\n/g, '\n').match(/CREATE TABLE kontakt \([\s\S]*?\n\);/)![0];
-  return [
-    '-- Pravi ga scripts/seed (ne menjati ručno). Pravi samo adresar i njegovu kopiju za demo reset; ostale tabele ne dira.',
-    '-- Adresar vraća na početno stanje (izmene admina nestaju), pa sme da se pokrene više puta.',
-    '-- npx wrangler d1 execute arhiva-sl --remote --file=db/dopuna-adresar.sql',
-    'DROP TABLE IF EXISTS kontakt;',
-    tabela,
-    ...insertovi('kontakt', T.kontakt),
-    'DROP TABLE IF EXISTS seed_kontakt;',
-    'CREATE TABLE seed_kontakt AS SELECT * FROM kontakt;',
-  ].join('\n') + '\n';
+/** Nove tabele za bazu koja je napunjena pre njihovog uvođenja, sa kopijama za demo reset. Ostale tabele se ne diraju. */
+function dopuna(fajl: string, tabele: string[]) {
+  const sema = readFileSync('db/schema.sql', 'utf8').replace(/\r\n/g, '\n');
+  const zaReset = tabele.filter((t) => (TABELE_ZA_RESET as readonly string[]).includes(t));
+  writeFileSync(fajl, [
+    `-- Pravi ga scripts/seed (ne menjati ručno). Pravi samo: ${tabele.join(', ')} i kopije za demo reset; ostale tabele ne dira.`,
+    '-- Te tabele vraća na početno stanje (izmene u njima nestaju), pa sme da se pokrene više puta.',
+    `-- npx wrangler d1 execute arhiva-sl --remote --file=${fajl}`,
+    ...[...tabele].reverse().map((t) => `DROP TABLE IF EXISTS ${t};`),
+    ...tabele.flatMap((t) => [sema.match(new RegExp(`CREATE TABLE ${t} \\([\\s\\S]*?\\n\\);`))![0], ...insertovi(t, T[t])]),
+    ...zaReset.flatMap((t) => [`DROP TABLE IF EXISTS seed_${t};`, `CREATE TABLE seed_${t} AS SELECT * FROM ${t};`]),
+  ].join('\n') + '\n');
 }
 
 async function main() {
@@ -703,7 +710,7 @@ async function main() {
   const log = await napraviLog();
 
   const tabelePodataka = [
-    'telo', 'korisnik', 'clanstvo', 'kontakt', 'pracenje', 'sednica', 'dokument', 'tacka', 'glasanje', 'glas', 'odluka_veza', 'verzija',
+    'telo', 'korisnik', 'clanstvo', 'kontakt', 'pracenje', 'programska_grupa', 'pracenje_grupe', 'sednica', 'dokument', 'grupa_objava', 'tacka', 'glasanje', 'glas', 'odluka_veza', 'verzija',
     'cenzura_deo', 'cenzura_promena', 'cenzura_stanje', 'pregled', 'neslaganje', 'obavestenje', 'posta', 'fid_videno',
     'upozorenje', 'sidrenje', 'dokument_fts',
   ];
@@ -727,7 +734,8 @@ async function main() {
     ...TABELE_ZA_RESET.map((t) => `CREATE TABLE seed_${t} AS SELECT * FROM ${t};`),
     `INSERT OR REPLACE INTO demo_stanje (kljuc, vrednost) VALUES ('seed_vreme', ${vrednost(new Date().toISOString())}), ('seed_za_trenutak', ${vrednost(SADA)}), ('poslednji_reset', ${vrednost(new Date().toISOString())});`,
   ];
-  writeFileSync('db/dopuna-adresar.sql', dopunaAdresara());
+  dopuna('db/dopuna-adresar.sql', ['kontakt']);
+  dopuna('db/dopuna-programske-grupe.sql', ['programska_grupa', 'pracenje_grupe', 'grupa_objava']);
   writeFileSync(join(IZLAZ, '01-podaci.sql'), sql1.join('\n') + '\n');
   writeFileSync(join(IZLAZ, '02-fajlovi.sql'), delovi.join('\n') + '\n');
   writeFileSync(join(IZLAZ, '03-snimak.sql'), snimak.join('\n') + '\n');

@@ -3,6 +3,7 @@
   import { api } from '../lib/api';
   import { sesija, jeAdmin } from '../lib/sesija.svelte';
   import Ikona from '../komponente/Ikona.svelte';
+  import IzborGrupa, { type Grupa } from '../komponente/IzborGrupa.svelte';
   import { idi } from '../lib/ruter.svelte';
   import { datumVreme } from '../lib/format';
 
@@ -33,7 +34,7 @@
     idi('/nalozi', true);
   }
 
-  type Telo = { id: number; naziv: string; oznaka: string; ja_clan: boolean; pratim: boolean };
+  type Telo = { id: number; naziv: string; oznaka: string; ja_clan: boolean; pratim: boolean; grupe: Grupa[] };
   let tela = $state<Telo[] | null>(null);
   let sacuvano = $state('');
   if (!jeAdmin()) api.get<{ tela: Telo[] }>('/tela').then((r) => (tela = r.tela));
@@ -115,9 +116,11 @@
             <h2>{t('Праћење тела')}</h2>
             <p class="sitno">{t('Објаве тела која пратите виде се у фиду и у дневном сажетку. Своје тело пратите увек.')}</p>
             {#each tela ?? [] as tl (tl.id)}
-              <div class="stavka">
+              <div class="stavka" class:sa-grupama={tl.grupe.length && !tl.ja_clan}>
                 <div class="red"><a href="/telo/{tl.id}">{tl.naziv}</a> <span class="oznaka">{tl.oznaka}</span></div>
                 {#if tl.ja_clan}<span class="oznaka zelena"><Ikona ime="kvacica" velicina={12} /> {t('Члан сте')}</span>
+                {:else if tl.grupe.length}<span class="sitno">{t('Пратите')} {tl.grupe.filter((g) => g.pratim).length} / {tl.grupe.length}</span>
+                  <div class="izbor-grupa"><IzborGrupa teloId={tl.id} grupe={tl.grupe} onpromena={(r) => { tl.pratim = r.pratim; tl.grupe = r.grupe; }} /></div>
                 {:else}{@render prekidac(tl.pratim, `${t('Прати')}: ${tl.naziv}`, () => prati(tl))}{/if}
               </div>
             {/each}
@@ -186,6 +189,8 @@
   .stavka:last-child { padding-bottom: 0; }
   .stavka > :first-child { min-width: 0; }
   .stavka > :last-child { flex-shrink: 0; }
+  .sa-grupama { flex-wrap: wrap; row-gap: 0.6rem; }
+  .stavka > .izbor-grupa { flex: 1 0 100%; }
   .stavka p { margin: 0.1rem 0 0; }
   strong { font-weight: 500; }
   .dvoje { display: inline-flex; }

@@ -42,6 +42,7 @@ Svaka izmena traži zaglavlje `X-Arhiva: 1`, a posle prijave i `X-CSRF` (token i
 | `GET /fid?tela=&tip=&period=` | kartice sednica i samostalnih dokumenata |
 | `GET /pretraga?q=` | samo javno vidljiv tekst |
 | `PUT /tela/:id/pracenje` | `{prati}` |
+| `PUT /tela/:id/grupe` | `{grupe: [id]}`, ceo spisak praćenih programskih grupa; sve grupe = praćenje celog tela |
 | `GET /sednice/:id` | sednica, tačke, glasanja, dokumenti, verzije zapisa |
 | `POST /sednice/:id/ispravi` | `{verzija, razlog, zapis, neslaganja?}`, samo kačilac; važi odmah, 409 ako je zapis u međuvremenu ispravljen |
 | `POST /sednice/:id/potvrdi` | `{provereno: true}` |

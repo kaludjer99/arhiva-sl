@@ -80,6 +80,22 @@ CREATE TABLE pracenje (
   UNIQUE (korisnik_id, telo_id)
 );
 
+-- Programske grupe unutar tela Programska grupa: prate se pojedinačno.
+CREATE TABLE programska_grupa (
+  id INTEGER PRIMARY KEY,
+  telo_id INTEGER NOT NULL REFERENCES telo(id),
+  naziv TEXT NOT NULL UNIQUE
+);
+-- Red u pracenje za celo telo znači "sve grupe"; ovde su izabrane kada korisnik ne prati sve.
+CREATE TABLE pracenje_grupe (
+  id INTEGER PRIMARY KEY,
+  korisnik_id INTEGER NOT NULL REFERENCES korisnik(id),
+  grupa_id INTEGER NOT NULL REFERENCES programska_grupa(id),
+  prati INTEGER NOT NULL,
+  vreme TEXT NOT NULL,
+  UNIQUE (korisnik_id, grupa_id)
+);
+
 CREATE TABLE sednica (
   id INTEGER PRIMARY KEY,
   telo_id INTEGER NOT NULL REFERENCES telo(id),
@@ -181,6 +197,15 @@ CREATE TABLE dokument (
   okaceno TEXT NOT NULL,
   potvrdio_id INTEGER REFERENCES korisnik(id),
   potvrdjeno TEXT
+);
+
+-- Kojoj programskoj grupi pripada sednica (sa svim dokumentima) ili samostalan dokument. Objava bez reda ovde je zajednička za sve grupe.
+CREATE TABLE grupa_objava (
+  id INTEGER PRIMARY KEY,
+  grupa_id INTEGER NOT NULL REFERENCES programska_grupa(id),
+  sednica_id INTEGER UNIQUE REFERENCES sednica(id),
+  dokument_id INTEGER UNIQUE REFERENCES dokument(id),
+  CHECK ((sednica_id IS NULL) <> (dokument_id IS NULL))
 );
 CREATE INDEX dokument_telo ON dokument(telo_id);
 CREATE INDEX dokument_sednica ON dokument(sednica_id);

@@ -10,6 +10,7 @@ import { upisiLogove, type NoviZapis } from '../log';
 import { DemoPosta, telo as teloMejla, zvonce } from '../obavestenja';
 import { prijavljen, samoKorisnik } from '../sesija';
 import { Greska, type App } from '../tipovi';
+import { pratiociObjave } from '../vidljivost';
 import { naredbeIzmene, procitajZapis } from '../zapis';
 
 export const potvrde = new Hono<App>();
@@ -67,8 +68,7 @@ potvrde.post('/sednice/:id/potvrdi', async (c) => {
   naredbe.push(db.prepare(`UPDATE obavestenje SET procitano = 1 WHERE vrsta = 'ceka_potvrdu' AND link = ?`).bind(`/sednica/${s.id}`));
   naredbe.push(zvonce(db, s.okacio_id, 'potvrdjeno', `Ваша седница тела ${telo.naziv} (${s.redni_broj}/${s.godina}) је потврђена и објављена.`, `/sednica/${s.id}`));
   const pratioci = await sve<{ id: number }>(db,
-    `SELECT korisnik_id AS id FROM clanstvo WHERE telo_id = ? AND do IS NULL
-     UNION SELECT korisnik_id FROM pracenje WHERE telo_id = ? AND prati = 1`, s.telo_id, s.telo_id);
+    `SELECT korisnik_id AS id FROM clanstvo WHERE telo_id = ?1 AND do IS NULL UNION ${pratiociObjave('?1', '?2')}`, s.telo_id, s.id);
   for (const p of pratioci) if (p.id !== ja.id && p.id !== s.okacio_id) naredbe.push(zvonce(db, p.id, 'objava', `Објављена седница: ${telo.naziv}, ${s.redni_broj}/${s.godina}.`, `/sednica/${s.id}`));
   await upisiLogove(db, meta(c), zapisi, naredbe);
   return c.json({ ok: true });
@@ -169,9 +169,9 @@ potvrde.post('/sednice/:id/ispravi', async (c) => {
     db.prepare(`INSERT INTO obavestenje (korisnik_id, vrsta, tekst, link, vreme)
       SELECT id, 'ispravka', ?1, ?2, ?3 FROM korisnik WHERE uloga = 'korisnik' AND aktivan = 1 AND id <> ?4 AND id NOT IN (SELECT value FROM json_each(?5)) AND (id = ?6 OR id IN (
         SELECT korisnik_id FROM clanstvo WHERE telo_id = ?7 AND do IS NULL
-        UNION SELECT korisnik_id FROM pracenje WHERE telo_id = ?7 AND prati = 1
+        UNION ${pratiociObjave('?7', '?9')}
         UNION SELECT korisnik_id FROM fid_videno WHERE kljuc = ?8))`)
-      .bind(`Исправљен је запис седнице: ${telo.naziv}, ${sednica} (верзија ${broj}).`, link, t, ja.id, JSON.stringify(prijavili), s.potvrdio_id ?? -1, s.telo_id, `sednica:${sid}`),
+      .bind(`Исправљен је запис седнице: ${telo.naziv}, ${sednica} (верзија ${broj}).`, link, t, ja.id, JSON.stringify(prijavili), s.potvrdio_id ?? -1, s.telo_id, `sednica:${sid}`, sid),
   ]);
   return c.json({ ok: true, verzija: broj });
 });

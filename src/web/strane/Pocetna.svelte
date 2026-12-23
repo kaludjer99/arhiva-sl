@@ -12,8 +12,8 @@
 
   type Kratak = { id: number; broj: string | null; tip: string; naslov: string; status_odluke: string | null; povucen: boolean; cenzurisano_do: string | null };
   type Kartica =
-    | { vrsta: 'sednica'; kljuc: string; id: number; telo: { id: number; naziv: string; oznaka: string }; redni_broj: number; godina: number; datum: string; mesto: string; status: string; okacio: { ime: string }; vreme: string; broj_glasanja: number; broj_odluka: number; slicica_id: number | null; dokumenti: Kratak[]; oznake: any; neprocitano: boolean }
-    | { vrsta: 'dokument'; kljuc: string; id: number; telo: { id: number; naziv: string; oznaka: string }; status: string; vreme: string; slicica_id: number; dokument: Kratak; oznake: any; neprocitano: boolean };
+    | { vrsta: 'sednica'; kljuc: string; id: number; telo: { id: number; naziv: string; oznaka: string }; grupa: string | null; redni_broj: number; godina: number; datum: string; mesto: string; status: string; okacio: { ime: string }; vreme: string; broj_glasanja: number; broj_odluka: number; slicica_id: number | null; dokumenti: Kratak[]; oznake: any; neprocitano: boolean }
+    | { vrsta: 'dokument'; kljuc: string; id: number; telo: { id: number; naziv: string; oznaka: string }; grupa: string | null; status: string; vreme: string; slicica_id: number; dokument: Kratak; oznake: any; neprocitano: boolean };
 
   let izbor = $state(ruta.upit.get('tela') === 'sva' ? 'sva' : 'pracena');
   let tip = $state(ruta.upit.get('tip') ?? 'sve');
@@ -97,6 +97,7 @@
             <div class="red meta">
               {#if k.neprocitano}<span class="tacka" title={t('Ново')}></span>{/if}
               <a class="telo" href="/telo/{k.telo.id}">{k.telo.naziv}</a>
+              {#if k.grupa}<span class="oznaka">{t(k.grupa)}</span>{/if}
               <span>·</span>
               {#if k.vrsta === 'sednica'}
                 <span class="red tiho"><Ikona ime="kalendar" velicina={13} /> {t('седница')} {k.redni_broj}/{k.godina}, {datum(k.datum)}</span>

@@ -1,5 +1,5 @@
--- Pravi ga scripts/seed (ne menjati ručno). Pravi samo adresar i njegovu kopiju za demo reset; ostale tabele ne dira.
--- Adresar vraća na početno stanje (izmene admina nestaju), pa sme da se pokrene više puta.
+-- Pravi ga scripts/seed (ne menjati ručno). Pravi samo: kontakt i kopije za demo reset; ostale tabele ne dira.
+-- Te tabele vraća na početno stanje (izmene u njima nestaju), pa sme da se pokrene više puta.
 -- npx wrangler d1 execute arhiva-sl --remote --file=db/dopuna-adresar.sql
 DROP TABLE IF EXISTS kontakt;
 CREATE TABLE kontakt (

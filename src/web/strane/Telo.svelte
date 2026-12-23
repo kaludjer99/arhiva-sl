@@ -1,5 +1,6 @@
 <script lang="ts">
   import Ikona from '../komponente/Ikona.svelte';
+  import IzborGrupa from '../komponente/IzborGrupa.svelte';
   import { t } from '../lib/pismo.svelte';
   import { api } from '../lib/api';
   import { jeAdmin } from '../lib/sesija.svelte';
@@ -29,13 +30,21 @@
         {#if p.ja_clan}
           <span class="oznaka zelena"><Ikona ime="kvacica" velicina={12} /> {t('Члан сте: тело пратите увек')}</span>
           <a class="dugme glavno" href="/kaci"><Ikona ime="dodaj" velicina={14} /> {t('Окачи')}</a>
-        {:else}
+        {:else if !p.grupe.length}
           <button onclick={prati} aria-pressed={p.pratim}><Ikona ime="zvono" velicina={14} /> {p.pratim ? t('Пратите ово тело') : t('Прати')}</button>
         {/if}
       {/if}
     </div>
     <p>{p.telo.opis}</p>
     <p class="sitno">{t('Основано')} {datum(p.telo.osnovano)} · {t(mnozina(p.broj_clanova, 'члан', 'члана', 'чланова'))}</p>
+
+    {#if !jeAdmin() && p.grupe.length && !p.ja_clan}
+      <section class="kartica pracenje">
+        <h2>{t('Које групе пратите')}</h2>
+        <p class="sitno">{t('Објаве изабраних група стижу вам у фид, обавештења и дневни сажетак. Заједничке објаве добијате ако пратите бар једну групу.')}</p>
+        <IzborGrupa teloId={p.telo.id} grupe={p.grupe} onpromena={(r) => { p.pratim = r.pratim; p.grupe = r.grupe; }} />
+      </section>
+    {/if}
 
     <div class="kolone">
       <section>
@@ -47,7 +56,7 @@
             <tbody>
               {#each p.sednice as s (s.id)}
                 <tr>
-                  <td><a href="/sednica/{s.id}">{s.redni_broj}/{s.godina}</a></td>
+                  <td><a href="/sednica/{s.id}">{s.redni_broj}/{s.godina}</a>{#if s.grupa}<div class="sitno">{t(s.grupa)}</div>{/if}</td>
                   <td>{datum(s.datum)}</td>
                   <td>{s.glasanja}</td>
                   <td>{s.odluka}</td>
@@ -93,6 +102,8 @@
 
 <style>
   .kolone { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem; margin-top: 1.5rem; }
+  .pracenje { margin-top: 1rem; }
+  .pracenje h2 { font-size: 1.1rem; margin-bottom: 0.3rem; }
   .razmak-gore { margin-top: 1.8rem; }
   .lista { padding-left: 1.1rem; }
   .lista li { margin-bottom: 0.3rem; }

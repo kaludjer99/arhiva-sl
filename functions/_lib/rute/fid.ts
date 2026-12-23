@@ -3,7 +3,7 @@ import { normalizuj } from '../../../src/core/pismo';
 import { sve, DAN } from '../db';
 import { ucitaj, korisnickiDokument, imena, tela, javno, kljucStanja, mozeKorisnik } from '../katalog';
 import { prijavljen, samoKorisnik } from '../sesija';
-import { uslovVidljivosti, pracenaTela } from '../vidljivost';
+import { uslovVidljivosti, uslovPracenja } from '../vidljivost';
 import type { App } from '../tipovi';
 
 export const fid = new Hono<App>();
@@ -22,27 +22,28 @@ fid.get('/fid', async (c) => {
   const izbor = c.req.query('tela') === 'sva' ? 'sva' : 'pracena';
   const tip = c.req.query('tip') ?? 'sve';
   const period = Number(c.req.query('period') ?? 0);
-  const pracena = await pracenaTela(db, ja);
   const [vid, vidPar] = uslovVidljivosti(ja);
   const odDatuma = period > 0 ? new Date(Date.now() - period * DAN).toISOString() : '0000';
-  const filterTela = izbor === 'sva' ? '1 = 1' : 'telo_id IN (SELECT value FROM json_each(?))';
-  const filterTelaPar = izbor === 'sva' ? [] : [JSON.stringify(pracena)];
+  const filter = (vrsta: 'sednica' | 'dokument'): [string, unknown[]] => (izbor === 'sva' ? ['1 = 1', []] : uslovPracenja(ja, vrsta));
+  const [fSednice, fSednicePar] = filter('sednica');
+  const [fDok, fDokPar] = filter('dokument');
 
   const sednice = tip === 'sve' || tip === 'sednica' || ['zapisnik', 'odluka', 'prilog'].includes(tip)
     ? await sve<RedSednice>(db,
       `SELECT id, telo_id, godina, redni_broj, datum, mesto, status, okacio_id, okaceno, potvrdio_id, potvrdjeno FROM sednica
-       WHERE ${vid} AND ${filterTela} AND COALESCE(potvrdjeno, okaceno) >= ?`, ...vidPar, ...filterTelaPar, odDatuma)
+       WHERE ${vid} AND ${fSednice} AND COALESCE(potvrdjeno, okaceno) >= ?`, ...vidPar, ...fSednicePar, odDatuma)
     : [];
   const sidJson = JSON.stringify(sednice.map((s) => s.id));
   const samostalni = tip === 'sve' || tip === 'saopstenje' || tip === 'prilog';
   const docs = await ucitaj(db,
-    `(sednica_id IN (SELECT value FROM json_each(?)) ${samostalni ? `OR (sednica_id IS NULL AND ${vid} AND ${filterTela} AND COALESCE(potvrdjeno, okaceno) >= ?)` : ''})`,
-    sidJson, ...(samostalni ? [...vidPar, ...filterTelaPar, odDatuma] : []));
-  const [im, tl, glasanja, videno] = await Promise.all([
+    `(sednica_id IN (SELECT value FROM json_each(?)) ${samostalni ? `OR (sednica_id IS NULL AND ${vid} AND ${fDok} AND COALESCE(potvrdjeno, okaceno) >= ?)` : ''})`,
+    sidJson, ...(samostalni ? [...vidPar, ...fDokPar, odDatuma] : []));
+  const [im, tl, glasanja, videno, grupe] = await Promise.all([
     imena(db), tela(db),
     sve<{ sednica_id: number; n: number }>(db, `SELECT t.sednica_id, COUNT(g.id) AS n FROM glasanje g JOIN tacka t ON t.id = g.tacka_id
       WHERE t.sednica_id IN (SELECT value FROM json_each(?)) GROUP BY t.sednica_id`, sidJson),
     sve<{ kljuc: string }>(db, 'SELECT kljuc FROM fid_videno WHERE korisnik_id = ?', ja.id),
+    sve<{ sednica_id: number | null; dokument_id: number | null; naziv: string }>(db, 'SELECT o.sednica_id, o.dokument_id, g.naziv FROM grupa_objava o JOIN programska_grupa g ON g.id = o.grupa_id'),
   ]);
   const viden = new Set(videno.map((v) => v.kljuc));
   const nedavno = new Date(Date.now() - 30 * DAN).toISOString();
@@ -73,6 +74,7 @@ fid.get('/fid', async (c) => {
         kljuc: `sednica:${s.id}`,
         id: s.id,
         telo: tl.get(s.telo_id),
+        grupa: grupe.find((g) => g.sednica_id === s.id)?.naziv ?? null,
         redni_broj: s.redni_broj,
         godina: s.godina,
         datum: s.datum,
@@ -93,6 +95,7 @@ fid.get('/fid', async (c) => {
       kljuc: `dokument:${u.d.id}`,
       id: u.d.id,
       telo: tl.get(u.d.telo_id),
+      grupa: grupe.find((g) => g.dokument_id === u.d.id)?.naziv ?? null,
       status: u.d.status,
       vreme: u.d.potvrdjeno ?? u.d.okaceno,
       slicica_id: u.d.id,
@@ -102,7 +105,7 @@ fid.get('/fid', async (c) => {
     })),
   ].sort((a, b) => b.vreme.localeCompare(a.vreme));
 
-  return c.json({ kartice, pracena, izbor });
+  return c.json({ kartice, izbor });
 });
 
 fid.get('/pretraga', async (c) => {

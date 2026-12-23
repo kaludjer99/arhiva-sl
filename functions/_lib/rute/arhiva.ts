@@ -7,7 +7,7 @@ import { ucitaj, korisnickiDokument, imena, tela, mozeKorisnik, javno, procitajF
 import { upisiLog } from '../log';
 import { zvonce } from '../obavestenja';
 import { prijavljen, samoKorisnik } from '../sesija';
-import { uslovVidljivosti } from '../vidljivost';
+import { pratiociObjave, uslovVidljivosti } from '../vidljivost';
 import { Greska, type App } from '../tipovi';
 import { procitajZapis } from '../zapis';
 
@@ -15,6 +15,26 @@ export const arhiva = new Hono<App>();
 for (const p of ['/tela', '/tela/*', '/sednice/*', '/dokumenti/*']) arhiva.use(p, prijavljen);
 
 // ---------------------------------------------------------------- tela
+interface Grupa { id: number; telo_id: number; naziv: string; pratim: boolean }
+/** Programske grupe i da li ih korisnik prati (sve su praćene ako prati celo telo). */
+async function programskeGrupe(db: D1Database, ja: { id: number; tela: number[] }): Promise<Grupa[]> {
+  const r = await sve<{ id: number; telo_id: number; naziv: string; prati: number }>(db,
+    `SELECT g.id, g.telo_id, g.naziv, (EXISTS (SELECT 1 FROM pracenje_grupe pg WHERE pg.grupa_id = g.id AND pg.korisnik_id = ?1 AND pg.prati = 1)
+       OR EXISTS (SELECT 1 FROM pracenje p WHERE p.telo_id = g.telo_id AND p.korisnik_id = ?1 AND p.prati = 1)) AS prati FROM programska_grupa g ORDER BY g.id`, ja.id);
+  return r.map(({ prati, ...g }) => ({ ...g, pratim: !!prati || ja.tela.includes(g.telo_id) }));
+}
+/** Upis praćenja celog tela i, posebno, njegovih grupa (grupe se pamte samo kada nisu sve izabrane). */
+function upisiPracenje(db: D1Database, korisnikId: number, teloId: number, celo: boolean, grupe: number[]) {
+  const t = sada();
+  return db.batch([
+    db.prepare(`INSERT INTO pracenje (korisnik_id, telo_id, prati, vreme) VALUES (?, ?, ?, ?)
+                ON CONFLICT (korisnik_id, telo_id) DO UPDATE SET prati = excluded.prati, vreme = excluded.vreme`).bind(korisnikId, teloId, celo ? 1 : 0, t),
+    db.prepare('UPDATE pracenje_grupe SET prati = 0, vreme = ? WHERE korisnik_id = ? AND prati = 1 AND grupa_id IN (SELECT id FROM programska_grupa WHERE telo_id = ?)').bind(t, korisnikId, teloId),
+    ...grupe.map((g) => db.prepare(`INSERT INTO pracenje_grupe (korisnik_id, grupa_id, prati, vreme) VALUES (?, ?, 1, ?)
+                ON CONFLICT (korisnik_id, grupa_id) DO UPDATE SET prati = 1, vreme = excluded.vreme`).bind(korisnikId, g, t)),
+  ]);
+}
+
 arhiva.get('/tela', async (c) => {
   const ja = c.get('ja');
   const db = c.env.DB;
@@ -23,8 +43,12 @@ arhiva.get('/tela', async (c) => {
             (SELECT COUNT(*) FROM sednica s WHERE s.telo_id = t.id AND s.status = 'objavljena') AS sednica
      FROM telo t ORDER BY t.id`);
   const pr = await sve<{ telo_id: number }>(db, 'SELECT telo_id FROM pracenje WHERE korisnik_id = ? AND prati = 1', ja.id);
+  const grupe = await programskeGrupe(db, ja);
   return c.json({
-    tela: r.map((t) => ({ ...t, ja_clan: ja.tela.includes(t.id), pratim: ja.tela.includes(t.id) || pr.some((p) => p.telo_id === t.id) })),
+    tela: r.map((t) => {
+      const g = grupe.filter((x) => x.telo_id === t.id);
+      return { ...t, ja_clan: ja.tela.includes(t.id), pratim: ja.tela.includes(t.id) || pr.some((p) => p.telo_id === t.id) || g.some((x) => x.pratim), grupe: g };
+    }),
   });
 });
 
@@ -42,12 +66,14 @@ arhiva.get('/tela/:id', async (c) => {
     : null;
   const brojClanova = await jedan<{ n: number }>(db, 'SELECT COUNT(*) AS n FROM clanstvo WHERE telo_id = ? AND do IS NULL', tid);
   const pr = await jedan<{ prati: number }>(db, 'SELECT prati FROM pracenje WHERE korisnik_id = ? AND telo_id = ?', ja.id, tid);
+  const grupe = (await programskeGrupe(db, ja)).filter((g) => g.telo_id === tid);
   let sednice: unknown[] = [];
   let samostalni: unknown[] = [];
   if (ja.uloga === 'korisnik') {
     const [vid, vidPar] = uslovVidljivosti(ja);
     sednice = await sve(db,
       `SELECT s.id, s.godina, s.redni_broj, s.datum, s.mesto, s.status,
+              (SELECT g.naziv FROM grupa_objava o JOIN programska_grupa g ON g.id = o.grupa_id WHERE o.sednica_id = s.id) AS grupa,
               (SELECT COUNT(*) FROM tacka t JOIN glasanje g ON g.tacka_id = t.id WHERE t.sednica_id = s.id) AS glasanja,
               (SELECT COUNT(*) FROM dokument d WHERE d.sednica_id = s.id AND d.tip = 'odluka') AS odluka
        FROM sednica s WHERE s.telo_id = ? AND ${vid} ORDER BY s.datum DESC`, tid, ...vidPar);
@@ -58,7 +84,8 @@ arhiva.get('/tela/:id', async (c) => {
   return c.json({
     telo: t,
     ja_clan: ja.tela.includes(tid),
-    pratim: ja.tela.includes(tid) || !!pr?.prati,
+    pratim: ja.tela.includes(tid) || !!pr?.prati || grupe.some((g) => g.pratim),
+    grupe,
     broj_clanova: brojClanova?.n ?? 0,
     clanstva,
     sednice,
@@ -71,11 +98,25 @@ arhiva.put('/tela/:id/pracenje', samoKorisnik, async (c) => {
   const tid = Number(c.req.param('id'));
   const { prati } = await c.req.json<{ prati: boolean }>();
   if (ja.tela.includes(tid)) throw new Greska(400, 'Telo čiji ste član pratite uvek.');
-  await c.env.DB.prepare(
-    `INSERT INTO pracenje (korisnik_id, telo_id, prati, vreme) VALUES (?, ?, ?, ?)
-     ON CONFLICT (korisnik_id, telo_id) DO UPDATE SET prati = excluded.prati, vreme = excluded.vreme`,
-  ).bind(ja.id, tid, prati ? 1 : 0, sada()).run();
+  await upisiPracenje(c.env.DB, ja.id, tid, !!prati, []);
   return c.json({ ok: true, pratim: !!prati });
+});
+
+/** Izbor programskih grupa: šalje se ceo spisak praćenih. Sve grupe = praćenje celog tela, pa važi i za buduće. */
+arhiva.put('/tela/:id/grupe', samoKorisnik, async (c) => {
+  const ja = c.get('ja');
+  const db = c.env.DB;
+  const tid = Number(c.req.param('id'));
+  const { grupe } = await c.req.json<{ grupe: unknown }>();
+  if (ja.tela.includes(tid)) throw new Greska(400, 'Telo čiji ste član pratite uvek.');
+  const postoje = (await programskeGrupe(db, ja)).filter((g) => g.telo_id === tid).map((g) => g.id);
+  if (!postoje.length) throw new Greska(400, 'Ovo telo nema programske grupe.');
+  if (!Array.isArray(grupe) || !grupe.every((g) => postoje.includes(g))) throw new Greska(400, 'Neispravan izbor grupa.');
+  const izbor = [...new Set(grupe as number[])];
+  const sveGrupe = izbor.length === postoje.length;
+  await upisiPracenje(db, ja.id, tid, sveGrupe, sveGrupe ? [] : izbor);
+  const novo = (await programskeGrupe(db, ja)).filter((g) => g.telo_id === tid);
+  return c.json({ ok: true, pratim: novo.some((g) => g.pratim), grupe: novo });
 });
 
 // ---------------------------------------------------------------- sednice
@@ -234,9 +275,9 @@ arhiva.post('/dokumenti/:id/povuci', samoKorisnik, async (c) => {
     db.prepare(`INSERT INTO obavestenje (korisnik_id, vrsta, tekst, link, vreme)
       SELECT id, 'povuceno', ?1, ?2, ?3 FROM korisnik WHERE uloga = 'korisnik' AND aktivan = 1 AND id <> ?4 AND id IN (
         SELECT korisnik_id FROM clanstvo WHERE telo_id = ?5 AND do IS NULL
-        UNION SELECT korisnik_id FROM pracenje WHERE telo_id = ?5 AND prati = 1
+        UNION ${pratiociObjave('?5', '?7', '?6')}
         UNION SELECT korisnik_id FROM pregled WHERE dokument_id = ?6)`)
-      .bind(`Повучен је документ ${u.d.broj}.`, `/dokument/${did}`, t, ja.id, u.d.telo_id, did),
+      .bind(`Повучен је документ ${u.d.broj}.`, `/dokument/${did}`, t, ja.id, u.d.telo_id, did, u.d.sednica_id),
   ]);
   const [u2] = await ucitaj(db, 'id = ?', did);
   const [im, tl] = await Promise.all([imena(db), tela(db)]);

@@ -5,6 +5,7 @@ import { DAN, jedan, pre, sada, sve } from '../db';
 import { DemoPosta, telo as teloMejla } from '../obavestenja';
 import { prijavljen } from '../sesija';
 import { Greska, type App } from '../tipovi';
+import { uslovPracenja } from '../vidljivost';
 
 export const obavestenja = new Hono<App>();
 for (const p of ['/obavestenja', '/obavestenja/*', '/posta', '/posta/*']) obavestenja.use(p, prijavljen);
@@ -50,15 +51,15 @@ obavestenja.post('/posta/sazetak', async (c) => {
   if (ja.uloga !== 'korisnik') throw new Greska(403, 'Sažetak je za korisnike.');
   const db = c.env.DB;
   const od = pre(14 * DAN); // PROTOTIP: duži period da bi demo sažetak imao sadržaj (pravi pokriva prethodni dan)
-  const telaJson = JSON.stringify(ja.tela);
-  const pracena = (kol: string) => `(${kol} IN (SELECT value FROM json_each(?)) OR ${kol} IN (SELECT pr.telo_id FROM pracenje pr WHERE pr.korisnik_id = ? AND pr.prati = 1))`;
+  const [pSednice, pSednicePar] = uslovPracenja(ja, 'sednica', 's');
+  const [pDok, pDokPar] = uslovPracenja(ja, 'dokument', 'd');
   const [sednice, dokumenti] = await db.batch([
     db.prepare(`SELECT s.id, s.redni_broj, s.godina, t.naziv, (SELECT COUNT(*) FROM dokument d WHERE d.sednica_id = s.id) AS dok
-                FROM sednica s JOIN telo t ON t.id = s.telo_id WHERE s.status = 'objavljena' AND s.potvrdjeno >= ? AND ${pracena('s.telo_id')}
-                ORDER BY s.potvrdjeno DESC`).bind(od, telaJson, ja.id),
+                FROM sednica s JOIN telo t ON t.id = s.telo_id WHERE s.status = 'objavljena' AND s.potvrdjeno >= ? AND ${pSednice}
+                ORDER BY s.potvrdjeno DESC`).bind(od, ...pSednicePar),
     db.prepare(`SELECT d.id, d.broj, d.tip, t.naziv FROM dokument d JOIN telo t ON t.id = d.telo_id
-                WHERE d.sednica_id IS NULL AND d.status = 'objavljena' AND d.potvrdjeno >= ? AND ${pracena('d.telo_id')}
-                ORDER BY d.potvrdjeno DESC`).bind(od, telaJson, ja.id),
+                WHERE d.sednica_id IS NULL AND d.status = 'objavljena' AND d.potvrdjeno >= ? AND ${pDok}
+                ORDER BY d.potvrdjeno DESC`).bind(od, ...pDokPar),
   ]);
   const S = sednice.results as { redni_broj: number; godina: number; naziv: string; dok: number }[];
   const D = dokumenti.results as { broj: string; tip: string; naziv: string }[];

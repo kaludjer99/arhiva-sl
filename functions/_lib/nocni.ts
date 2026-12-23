@@ -7,6 +7,7 @@ import { DAN, jedan, sada, sve } from './db';
 import { ucitaj } from './katalog';
 import { upisiLogove, type NoviZapis } from './log';
 import { zvonce } from './obavestenja';
+import { pratiociObjave } from './vidljivost';
 
 export async function nocniPosao(db: D1Database, t = sada()): Promise<void> {
   const naredbe: D1PreparedStatement[] = [];
@@ -27,9 +28,9 @@ export async function nocniPosao(db: D1Database, t = sada()): Promise<void> {
       });
       naredbe.push(db.prepare(
         `INSERT INTO obavestenje (korisnik_id, vrsta, tekst, link, vreme)
-         SELECT korisnik_id, 'cenzura_istekla', ?, ?, ? FROM clanstvo WHERE telo_id = ? AND do IS NULL
-         UNION SELECT korisnik_id, 'cenzura_istekla', ?, ?, ? FROM pracenje WHERE telo_id = ? AND prati = 1`,
-      ).bind(tekst, link, t, u.d.telo_id, tekst, link, t, u.d.telo_id));
+         SELECT korisnik_id, 'cenzura_istekla', ?1, ?2, ?3 FROM (
+           SELECT korisnik_id FROM clanstvo WHERE telo_id = ?4 AND do IS NULL UNION ${pratiociObjave('?4', '?5', '?6')})`,
+      ).bind(tekst, link, t, u.d.telo_id, u.d.sednica_id, u.d.id));
     }
     const sledeci = u.delovi.map((d) => d.rok).filter((r) => r > t && r <= uskoro).sort()[0];
     if (sledeci) naredbe.push(zvonce(db, u.d.okacio_id, 'rok_istice', `Рок цензуре за документ ${u.d.broj} истиче ${datum(sledeci)}`, link));

@@ -4,7 +4,7 @@
   import { api } from '../lib/api';
   import { datum, mnozina } from '../lib/format';
 
-  type Telo = { id: number; naziv: string; oznaka: string; opis: string; osnovano: string; status: string; clanova: number; sednica: number; ja_clan: boolean; pratim: boolean };
+  type Telo = { id: number; naziv: string; oznaka: string; opis: string; osnovano: string; status: string; clanova: number; sednica: number; ja_clan: boolean; pratim: boolean; grupe: { pratim: boolean }[] };
   let tela = $state<Telo[] | null>(null);
   api.get<{ tela: Telo[] }>('/tela').then((r) => (tela = r.tela));
 
@@ -28,6 +28,9 @@
             <span class="razmak"></span>
             {#if tl.ja_clan}
               <span class="oznaka zelena"><Ikona ime="kvacica" velicina={12} /> {t('Члан сте')}</span>
+            {:else if tl.grupe.length}
+              {@const n = tl.grupe.filter((g) => g.pratim).length}
+              <a class="dugme prati" class:pratim={n > 0} href="/telo/{tl.id}"><Ikona ime="zvono" velicina={13} /> {n ? `${t('Пратите')} ${n} / ${tl.grupe.length}` : t('Изабери групе')}</a>
             {:else}
               <button class="prati" class:pratim={tl.pratim} onclick={() => prati(tl)} aria-pressed={tl.pratim}><Ikona ime="zvono" velicina={13} /> {tl.pratim ? t('Пратите') : t('Прати')}</button>
             {/if}
