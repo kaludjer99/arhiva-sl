@@ -122,12 +122,19 @@
   .demo { background: #263347; color: #aab3c2; font-size: 0.78rem; text-align: center; padding: 0.28rem 1rem; display: flex; justify-content: center; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
   header.admin .demo { background: #2e2a1f; color: #d8c79e; }
 
-  /* Meni su ikonice: naziv stoji uz izabranu, a kod ostalih se pojavi ispod ikonice (mišem ili tastaturom), da se meni ne pomera. */
+  /* Meni su ikonice: naziv stoji uz izabranu, a kod ostalih se otvori pored ikonice i pomeri sledeće udesno.
+     Otvoreni nazivi su slične širine (min-width): dok se jedan zatvara a drugi otvara, stavka ne pobegne ispod kursora. */
   @media (min-width: 761px) {
-    nav a { position: relative; padding: 0.55rem 0.7rem; }
-    nav a:not(.aktivna) .natpis { position: absolute; top: calc(100% + 7px); left: 50%; transform: translateX(-50%); z-index: 30; padding: 0.3rem 0.65rem; border-radius: var(--r); background: var(--osnova-2); color: #fff; font-size: 0.85rem; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.12s; }
-    nav a:not(.aktivna):is(:hover, :focus-visible) .natpis { opacity: 1; }
+    nav { overflow: hidden; }
+    nav a { flex-shrink: 0; gap: 0; padding: 0.55rem 0.7rem; }
+    nav a:focus-visible { outline-offset: -2px; }
+    nav .natpis { overflow: hidden; min-width: 0; max-width: 0; opacity: 0; transition: min-width 0.16s linear, max-width 0.16s linear, margin 0.16s linear, opacity 0.16s; }
+    nav a:is(.aktivna, :hover, :focus-visible) .natpis { min-width: 6rem; max-width: 9.5rem; margin-left: 0.5rem; opacity: 1; }
   }
+  @media (max-width: 1380px) { header.admin .ime { display: none; } header.admin .ja { padding: 0.25rem; } }
+  @media (min-width: 761px) and (max-width: 1020px) { .logo span { display: none; } }
+  @media (min-width: 761px) and (max-width: 1180px) { header.admin .logo span { display: none; } }
+  @media (prefers-reduced-motion: reduce) { nav .natpis { transition: none; } }
   @media (max-width: 1100px) { .ime { display: none; } .ja { padding: 0.25rem; } }
   @media (max-width: 760px) {
     .unutra { flex-wrap: wrap; gap: 0.5rem; padding: 0.4rem 0.9rem; }
