@@ -4,6 +4,7 @@
   import { sesija } from '../../lib/sesija.svelte';
   import { datum, datumVreme } from '../../lib/format';
   import { normalizuj } from '../../../core/pismo';
+  import NovNalog from '../../komponente/NovNalog.svelte';
   import Ikona from '../../komponente/Ikona.svelte';
 
   let nalozi = $state<any[] | null>(null);
@@ -12,6 +13,8 @@
   let prikaz = $state<'svi' | 'zakljucani' | 'neaktivni'>('svi');
   let zakljucavam = $state<number | null>(null);
   let razlog = $state('');
+  let pravim = $state(false);
+  let napravljen = $state('');
 
   const ucitaj = () => api.get<{ nalozi: any[] }>('/admin/nalozi').then((r) => (nalozi = r.nalozi)).catch((g) => (greska = g.message));
   ucitaj();
@@ -47,7 +50,10 @@
     </select>
     <span class="razmak"></span>
     {#if nalozi}<span class="sitno">{vidljivi.length} / {nalozi.length}</span>{/if}
+    {#if !pravim}<button class="glavno" onclick={() => { pravim = true; napravljen = ''; }}><Ikona ime="dodaj" /> {t('Нов налог')}</button>{/if}
   </div>
+  {#if pravim}<NovNalog onnapravljen={(ime) => { pravim = false; napravljen = ime; ucitaj(); }} onodustani={() => (pravim = false)} />{/if}
+  {#if napravljen}<p class="traka zelena" role="status"><Ikona ime="kvacica" /> {t('Налог је направљен')}: {napravljen}</p>{/if}
   {#if greska}<p class="traka crvena">{greska}</p>{/if}
 
   {#if nalozi}

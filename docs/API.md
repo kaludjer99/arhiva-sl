@@ -67,9 +67,12 @@ Nijedan odgovor ne sadrži naslov, opis, tekst ni fajl dokumenta.
 |---|---|
 | `GET /admin/pregled` | brojevi, upozorenja, poslednje iz loga |
 | `GET /admin/nalozi` | nalozi |
+| `POST /admin/nalozi` | `{ime, prezime, email, uloga: "korisnik" \| "admin", telo_id?}` → `{id}`; admin ne može biti član tela |
 | `POST /admin/nalozi/:id/zakljucaj` | `{razlog}` |
 | `POST /admin/nalozi/:id/otkljucaj`, `/deaktiviraj` | |
 | `GET /admin/tela` | tela sa članovima i istorijom |
+| `POST /admin/tela` | `{naziv, oznaka, opis?}` → `{id}`; oznaka: 2 do 8 latiničnih slova i cifara |
+| `POST /admin/tela/:id/ugasi` | završava članstva; odbija se dok telo ima objave na potvrdi ili doradi |
 | `POST /admin/clanstvo` | `{korisnik_id, telo_id}` |
 | `POST /admin/clanstvo/:id/ukloni` | završava članstvo |
 | `GET /admin/dokumenti` | metapodaci dokumenata |

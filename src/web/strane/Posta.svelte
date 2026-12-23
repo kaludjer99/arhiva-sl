@@ -30,7 +30,7 @@
     try { await api.post('/ja/zakljucaj'); sesija.ja = null; idi('/nalozi', true); } catch (g: any) { greska = g.message; }
   }
 
-  const IKONA: Record<string, string> = { sazetak: 'log', ceka_potvrdu: 'sat', vraceno: 'nazad', neslaganje: 'zastava', novi_uredjaj: 'upozorenje', zakljucan: 'katanac', upozorenje: 'upozorenje' };
+  const IKONA: Record<string, string> = { sazetak: 'log', ceka_potvrdu: 'sat', vraceno: 'nazad', neslaganje: 'zastava', novi_uredjaj: 'upozorenje', zakljucan: 'katanac', nov_nalog: 'korisnik', nov_admin: 'stit', upozorenje: 'upozorenje' };
 </script>
 
 <div class="strana">

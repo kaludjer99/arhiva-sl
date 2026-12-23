@@ -98,6 +98,8 @@ export type Imena = Map<number, string>;
 const KES_MS = 60_000;
 let imenaKes: { vreme: number; m: Imena } | null = null;
 let telaKes: { vreme: number; m: Map<number, Telo> } | null = null;
+/** Posle novog naloga, promene tela ili reseta. Drugi izolati vide promenu najkasnije za 60 s. */
+export function ponistiKes() { imenaKes = null; telaKes = null; }
 
 export async function imena(db: D1Database): Promise<Imena> {
   if (imenaKes && Date.now() - imenaKes.vreme < KES_MS) return imenaKes.m;

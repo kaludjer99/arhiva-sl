@@ -24,6 +24,7 @@
           <div class="red">
             <a class="naziv" href="/telo/{tl.id}">{tl.naziv}</a>
             <span class="oznaka">{tl.oznaka}</span>
+            {#if tl.status === 'ugaseno'}<span class="oznaka">{t('Угашено')}</span>{/if}
             <span class="razmak"></span>
             {#if tl.ja_clan}
               <span class="oznaka zelena"><Ikona ime="kvacica" velicina={12} /> {t('Члан сте')}</span>

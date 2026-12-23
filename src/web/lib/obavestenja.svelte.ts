@@ -20,5 +20,6 @@ export const VRSTA: Record<string, { ikona: string; boja: string }> = {
   novi_uredjaj: { ikona: 'upozorenje', boja: 'zuta' },
   zakljucan: { ikona: 'katanac', boja: 'crvena' },
   upozorenje: { ikona: 'upozorenje', boja: 'crvena' },
+  nov_admin: { ikona: 'stit', boja: 'zuta' },
   izvor: { ikona: 'izvor', boja: 'crvena' },
 };

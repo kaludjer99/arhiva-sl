@@ -2,11 +2,12 @@
 // Pravilo: nijedan odgovor ove grupe ne sadrži naslov, opis, tekst ni fajl dokumenta (samo broj, tip, telo, ID, datume).
 import { Hono } from 'hono';
 import { adminVidiMetapodatke, proveriNovoClanstvo } from '../../../src/core/prava';
-import { jeKodPregleda } from '../../../src/core/pomocno';
+import { proveriNalog, proveriTelo } from '../../../src/core/unos';
+import { jeKodPregleda, lokalniDan } from '../../../src/core/pomocno';
 import { uLatinicu } from '../../../src/core/pismo';
 import { DAN, jedan, meta, pre, sada, sve } from '../db';
-import { adminDokument, akterObjekta, imena, tela, ucitaj } from '../katalog';
-import { upisiLog } from '../log';
+import { adminDokument, akterObjekta, imena, ponistiKes, tela, ucitaj } from '../katalog';
+import { upisiLog, upisiLogove, type NoviZapis } from '../log';
 import { DemoPosta, telo as teloMejla, zvonce } from '../obavestenja';
 import { prijavljen, samoAdmin } from '../sesija';
 import { Greska, type App } from '../tipovi';
@@ -59,6 +60,47 @@ admin.get('/admin/nalozi', async (c) => {
       return { ...x, telo: x.telo ? { id: Number(id), naziv, oznaka } : null };
     }),
   });
+});
+
+const sledeciId = async (db: D1Database, tabela: 'korisnik' | 'telo') =>
+  ((await jedan<{ id: number }>(db, `SELECT COALESCE(MAX(id), 0) + 1 AS id FROM ${tabela}`))!).id;
+
+/** PROTOTIP: nema pozivnice ni lozinke; nalog se odmah pojavljuje na spisku demo naloga. */
+admin.post('/admin/nalozi', async (c) => {
+  const ja = c.get('ja');
+  const db = c.env.DB;
+  const { podaci: n, greska } = proveriNalog(await c.req.json<Record<string, unknown>>());
+  if (!n) throw new Greska(400, greska);
+  if (await jedan(db, 'SELECT id FROM korisnik WHERE email = ?', n.email)) throw new Greska(400, 'Nalog sa ovom mejl adresom već postoji.');
+  const t = n.teloId === null ? null : await jedan<{ id: number; naziv: string; oznaka: string; status: string }>(db, 'SELECT id, naziv, oznaka, status FROM telo WHERE id = ?', n.teloId);
+  if (n.teloId !== null && t?.status !== 'aktivno') throw new Greska(400, 'Telo ne postoji ili je ugašeno.');
+  const id = await sledeciId(db, 'korisnik');
+  const ime = `${n.ime} ${n.prezime}`;
+  const vreme = sada();
+  const posta = new DemoPosta(db);
+  const zapisi: NoviZapis[] = [{ korisnik_id: ja.id, akcija: 'nalog_napravljen', podaci: { korisnik: ime, uloga: n.uloga }, pretraga: [imeJa(ja), ime] }];
+  const naredbe = [
+    db.prepare('INSERT INTO korisnik (id, uloga, ime, prezime, email, kreiran) VALUES (?, ?, ?, ?, ?, ?)').bind(id, n.uloga, n.ime, n.prezime, n.email, vreme),
+    posta.posalji({ korisnikId: id, adresa: n.email, vrsta: 'nov_nalog', naslov: 'Arhiva-SL: napravljen vam je nalog', telo: teloMejla(['Admin vam je napravio nalog u Arhivi-SL.', '', '[Otvori Arhivu-SL]']) }),
+  ];
+  if (t) {
+    const clanovi = await sve<{ korisnik_id: number }>(db, 'SELECT korisnik_id FROM clanstvo WHERE telo_id = ? AND do IS NULL', t.id);
+    zapisi.push({ korisnik_id: ja.id, akcija: 'clanstvo_dodat', telo_id: t.id, podaci: { korisnik: ime }, pretraga: [imeJa(ja), ime, t.oznaka] });
+    naredbe.push(
+      db.prepare('INSERT INTO clanstvo (telo_id, korisnik_id, od, dodao_id) VALUES (?, ?, ?, ?)').bind(t.id, id, vreme, ja.id),
+      ...clanovi.map((x) => zvonce(db, x.korisnik_id, 'clanstvo', `${ime} је нови члан тела ${t.naziv}.`, `/telo/${t.id}`)),
+    );
+  }
+  if (n.uloga === 'admin') {
+    const admini = await sve<{ id: number; email: string }>(db, `SELECT id, email FROM korisnik WHERE uloga = 'admin' AND aktivan = 1 AND id <> ?`, ja.id);
+    naredbe.push(...admini.flatMap((a) => [
+      zvonce(db, a.id, 'nov_admin', `Направљен је нов админ налог: ${ime}.`, '/admin/nalozi'),
+      posta.posalji({ korisnikId: a.id, adresa: a.email, vrsta: 'nov_admin', naslov: 'Arhiva-SL: napravljen je nov admin nalog', telo: teloMejla([`${uLatinicu(imeJa(ja))} je napravio/la admin nalog: ${uLatinicu(ime)}.`]) }),
+    ]));
+  }
+  await upisiLogove(db, meta(c), zapisi, naredbe);
+  ponistiKes();
+  return c.json({ ok: true, id });
 });
 
 admin.post('/admin/nalozi/:id/zakljucaj', async (c) => {
@@ -122,6 +164,41 @@ admin.get('/admin/tela', async (c) => {
     tela: (tela.results as { id: number }[]).map((t) => ({ ...t, clanovi: C.filter((x) => x.telo_id === t.id && !x.do), bivsi: C.filter((x) => x.telo_id === t.id && x.do) })),
     slobodni: slobodni.results,
   });
+});
+
+admin.post('/admin/tela', async (c) => {
+  const ja = c.get('ja');
+  const db = c.env.DB;
+  const { podaci: n, greska } = proveriTelo(await c.req.json<Record<string, unknown>>());
+  if (!n) throw new Greska(400, greska);
+  if (await jedan(db, 'SELECT id FROM telo WHERE oznaka = ?', n.oznaka)) throw new Greska(400, 'Telo sa ovom oznakom već postoji (oznake se ne ponavljaju, ni posle gašenja).');
+  const id = await sledeciId(db, 'telo');
+  await upisiLog(db, meta(c), { korisnik_id: ja.id, akcija: 'telo_napravljeno', telo_id: id, podaci: { naziv: n.naziv, oznaka: n.oznaka }, pretraga: [imeJa(ja)] }, [
+    db.prepare('INSERT INTO telo (id, naziv, oznaka, opis, osnovano) VALUES (?, ?, ?, ?, ?)').bind(id, n.naziv, n.oznaka, n.opis, lokalniDan(sada())),
+  ]);
+  ponistiKes();
+  return c.json({ ok: true, id });
+});
+
+/** Gašenje: telo i njegova arhiva ostaju vidljivi, a članstva se završavaju da bi članovi mogli u drugo telo. */
+admin.post('/admin/tela/:id/ugasi', async (c) => {
+  const ja = c.get('ja');
+  const db = c.env.DB;
+  const t = await jedan<{ id: number; naziv: string; oznaka: string; status: string }>(db, 'SELECT id, naziv, oznaka, status FROM telo WHERE id = ?', Number(c.req.param('id')));
+  if (!t || t.status !== 'aktivno') throw new Greska(400, 'Telo ne postoji ili je već ugašeno.');
+  // Bez članova niko ne bi mogao da potvrdi ili dovrši započete objave.
+  const ceka = await jedan<{ n: number }>(db,
+    `SELECT (SELECT COUNT(*) FROM sednica WHERE telo_id = ?1 AND status IN ('ceka_potvrdu', 'vracena'))
+          + (SELECT COUNT(*) FROM dokument WHERE telo_id = ?1 AND sednica_id IS NULL AND status IN ('ceka_potvrdu', 'vracena')) AS n`, t.id);
+  if (ceka?.n) throw new Greska(400, 'Telo ima objave koje čekaju potvrdu ili doradu. Ugasite ga kada budu završene.');
+  const clanovi = await sve<{ korisnik_id: number }>(db, 'SELECT korisnik_id FROM clanstvo WHERE telo_id = ? AND do IS NULL', t.id);
+  await upisiLog(db, meta(c), { korisnik_id: ja.id, akcija: 'telo_ugaseno', telo_id: t.id, podaci: { naziv: t.naziv, zavrsenih_clanstava: clanovi.length }, pretraga: [imeJa(ja), t.oznaka] }, [
+    db.prepare(`UPDATE telo SET status = 'ugaseno' WHERE id = ?`).bind(t.id),
+    db.prepare('UPDATE clanstvo SET do = ?, uklonio_id = ? WHERE telo_id = ? AND do IS NULL').bind(sada(), ja.id, t.id),
+    ...clanovi.map((x) => zvonce(db, x.korisnik_id, 'clanstvo', `Тело ${t.naziv} је угашено и ваше чланство је завршено. Архива тела остаје видљива.`, `/telo/${t.id}`)),
+  ]);
+  ponistiKes();
+  return c.json({ ok: true });
 });
 
 admin.post('/admin/clanstvo', async (c) => {

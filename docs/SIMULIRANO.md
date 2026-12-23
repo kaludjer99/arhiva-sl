@@ -5,6 +5,7 @@ U kodu je svako takvo mesto označeno sa `PROTOTIP:`. Pravo rešenje opisuje [PR
 | Oblast | U prototipu | Šta to znači |
 |---|---|---|
 | Prijava | zajednička demo lozinka, pa izbor naloga | nema ličnih lozinki, pozivnica ni 2FA |
+| Nov nalog | admin ga pravi stvarno, ali se pozivnica ne šalje: nalog se odmah vidi na spisku demo naloga | briše ga noćni reset, kao i nova tela |
 | Neuspešne prijave | beleže se samo pokušaji ulaska u zaključan ili deaktiviran nalog | pogrešna demo lozinka nije vezana za osobu, pa ne pravi upozorenje |
 | Kačenje | čarobnjak kroz svih šest koraka, ništa se ne šalje ni čuva | novi dokumenti i verzije ne mogu da nastanu |
 | Ponovno slanje vraćene sednice | samo je vraća na potvrdu | sadržaj se ne menja |
@@ -23,6 +24,5 @@ U kodu je svako takvo mesto označeno sa `PROTOTIP:`. Pravo rešenje opisuje [PR
 
 ## Zahtevi koji još nisu urađeni
 
-- Admin ne može da napravi nov nalog ni novo telo, niti da ugasi telo.
 - Kačilac ne može da povuče dokument (postoji samo primer u demo podacima).
 - Prijava neslaganja se rešava napomenom; ispravka kao nova verzija zapisa ne postoji.
