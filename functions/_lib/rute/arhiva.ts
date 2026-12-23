@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { mozeDaVidiClanove, mozeDaVidiSadrzaj, mozeDaPotvrdi } from '../../../src/core/prava';
+import { mozeDaVidiClanove, mozeDaVidiSadrzaj, mozeDaPotvrdi, mozeDaPovuce } from '../../../src/core/prava';
 import { proveriPromenuRoka } from '../../../src/core/cenzura';
 import { jedan, meta, sada, sve } from '../db';
 import { ucitaj, korisnickiDokument, imena, tela, mozeKorisnik, javno, procitajFajl, odgovorFajla } from '../katalog';
@@ -191,6 +191,46 @@ arhiva.get('/dokumenti/:id/slicica', samoKorisnik, async (c) => {
   const f = await procitajFajl(db, fid);
   if (!f) throw new Greska(404, 'Nema sličice.');
   return odgovorFajla(f);
+});
+
+const NE_MOZE_POVUCI = {
+  nije_kacilac: [403, 'Dokument može da povuče samo osoba koja ga je okačila.'],
+  nije_objavljen: [400, 'Povlači se samo objavljen dokument.'],
+  vec_povucen: [400, 'Dokument je već povučen.'],
+} as const;
+
+/** Povlačenje ne briše ništa: dokument ostaje vidljiv sa oznakom i razlogom, a preuzimanje se gasi. */
+arhiva.post('/dokumenti/:id/povuci', samoKorisnik, async (c) => {
+  const ja = c.get('ja');
+  const db = c.env.DB;
+  const did = Number(c.req.param('id'));
+  const unos = (await c.req.json<{ razlog?: unknown }>()).razlog;
+  const razlog = typeof unos === 'string' ? unos.trim() : '';
+  const [u] = await ucitaj(db, 'id = ?', did);
+  if (!u || !mozeKorisnik(ja, u)) throw new Greska(404, 'Dokument ne postoji ili nemate pristup.');
+  const ne = mozeDaPovuce(ja, { okacioId: u.d.okacio_id, status: u.d.status, povucen: !!u.d.povucen });
+  if (ne) {
+    const [status, poruka] = NE_MOZE_POVUCI[ne];
+    throw new Greska(status, poruka);
+  }
+  if (razlog.length < 10 || razlog.length > 500) throw new Greska(400, 'Razlog mora imati od 10 do 500 znakova.');
+  const t = sada();
+  // Razlog se ne upisuje u log ni u obaveštenje: slobodan tekst može da otkrije sadržaj.
+  await upisiLog(db, meta(c), {
+    korisnik_id: ja.id, akcija: 'povlacenje_dokumenta', telo_id: u.d.telo_id, dokument_id: did, dokument_broj: u.d.broj, verzija: u.poslednja.broj, pretraga: [`${ja.ime} ${ja.prezime}`],
+  }, [
+    db.prepare('UPDATE dokument SET povucen = 1, povucen_razlog = ?, povucen_vreme = ? WHERE id = ? AND povucen = 0').bind(razlog, t, did),
+    // Članovi tela, pratioci i svi koji su dokument otvarali; svako dobija jedno obaveštenje.
+    db.prepare(`INSERT INTO obavestenje (korisnik_id, vrsta, tekst, link, vreme)
+      SELECT id, 'povuceno', ?1, ?2, ?3 FROM korisnik WHERE uloga = 'korisnik' AND aktivan = 1 AND id <> ?4 AND id IN (
+        SELECT korisnik_id FROM clanstvo WHERE telo_id = ?5 AND do IS NULL
+        UNION SELECT korisnik_id FROM pracenje WHERE telo_id = ?5 AND prati = 1
+        UNION SELECT korisnik_id FROM pregled WHERE dokument_id = ?6)`)
+      .bind(`Повучен је документ ${u.d.broj}.`, `/dokument/${did}`, t, ja.id, u.d.telo_id, did),
+  ]);
+  const [u2] = await ucitaj(db, 'id = ?', did);
+  const [im, tl] = await Promise.all([imena(db), tela(db)]);
+  return c.json({ dokument: korisnickiDokument(u2, ja, im, tl) });
 });
 
 arhiva.put('/dokumenti/:id/rok', samoKorisnik, async (c) => {

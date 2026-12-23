@@ -98,6 +98,13 @@ export function mozeDaPreuzme(a: Akter, d: { dozvoljeno: boolean; status: Status
   return mozeDaRadi(a) && a.uloga === 'korisnik' && d.dozvoljeno && d.status === 'objavljena' && !d.povucen;
 }
 
+/** Povlačenje: samo kačilac, samo objavljen dokument koji već nije povučen. Vraća razlog odbijanja ili null. */
+export function mozeDaPovuce(a: Akter, d: { okacioId: number; status: StatusObjave; povucen: boolean }): 'nije_kacilac' | 'nije_objavljen' | 'vec_povucen' | null {
+  if (!mozeDaRadi(a) || a.uloga !== 'korisnik' || a.id !== d.okacioId) return 'nije_kacilac';
+  if (d.status !== 'objavljena') return 'nije_objavljen';
+  return d.povucen ? 'vec_povucen' : null;
+}
+
 /** Prijava neslaganja: bilo koji korisnik koji vidi objekat. */
 export function mozeDaPrijaviNeslaganje(a: Akter, o: ObjekatObjave): boolean {
   return mozeDaVidiSadrzaj(a, o) && o.status === 'objavljena';

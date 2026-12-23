@@ -24,5 +24,4 @@ U kodu je svako takvo mesto označeno sa `PROTOTIP:`. Pravo rešenje opisuje [PR
 
 ## Zahtevi koji još nisu urađeni
 
-- Kačilac ne može da povuče dokument (postoji samo primer u demo podacima).
 - Prijava neslaganja se rešava napomenom; ispravka kao nova verzija zapisa ne postoji.

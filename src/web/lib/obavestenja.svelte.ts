@@ -13,6 +13,7 @@ export const VRSTA: Record<string, { ikona: string; boja: string }> = {
   potvrdjeno: { ikona: 'stit_provera', boja: 'zelena' },
   vraceno: { ikona: 'nazad', boja: 'crvena' },
   neslaganje: { ikona: 'zastava', boja: 'zuta' },
+  povuceno: { ikona: 'povuceno', boja: 'crvena' },
   promena_roka: { ikona: 'kalendar', boja: 'akcent' },
   cenzura_istekla: { ikona: 'katanac', boja: 'akcent' },
   rok_istice: { ikona: 'sat', boja: 'zuta' },

@@ -50,6 +50,7 @@ Svaka izmena traži zaglavlje `X-Arhiva: 1`, a posle prijave i `X-CSRF` (token i
 | `GET /dokumenti/:id/videlo` | ko je otvarao |
 | `GET /dokumenti/:id/izvorni` | izvorni fajl, samo kačilac |
 | `PUT /dokumenti/:id/rok` | `{deo_id, novi_rok}`, samo kačilac |
+| `POST /dokumenti/:id/povuci` | `{razlog}` (10 do 500 znakova), samo kačilac; dokument ostaje vidljiv, preuzimanje se gasi |
 | `POST /dokumenti/:id/pregled` | otvara pregled i vraća njegov ID |
 | `GET /pregledi/:kod`, `GET /pregledi/:kod/fajl` | samo sopstveni pregled |
 | `POST /pregledi/:kod/izjasnjenje` | `{izjasnjenje: "procitao" \| "pogledao", strana}` |

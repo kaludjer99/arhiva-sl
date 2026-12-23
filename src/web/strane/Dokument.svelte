@@ -35,6 +35,20 @@
   const d = $derived(p?.dokument);
   const ja = $derived(sesija.ja?.korisnik.id);
 
+  let povlacim = $state(false);
+  let razlogPovlacenja = $state('');
+  let greskaPovlacenja = $state('');
+  let saljemPovlacenje = $state(false);
+  async function povuci(e: SubmitEvent) {
+    e.preventDefault();
+    if (!confirm(t('Повући документ? Повлачење не може да се поништи.'))) return;
+    greskaPovlacenja = ''; saljemPovlacenje = true;
+    try {
+      p.dokument = (await api.post<any>(`/dokumenti/${id}/povuci`, { razlog: razlogPovlacenja })).dokument;
+      povlacim = false; razlogPovlacenja = '';
+    } catch (g: any) { greskaPovlacenja = g.message; } finally { saljemPovlacenje = false; }
+  }
+
   async function promeniRok(deoId: number) {
     porukaRoka = '';
     try {
@@ -69,13 +83,30 @@
         <div class="red akcije">
           <button class="glavno" onclick={() => otvoriDokument(d.id)}><Ikona ime="oko" velicina={14} /> {t('Отвори преглед')}</button>
           {#if d.ima_izvorni && d.ja_sam_kacilac}<a class="dugme" href="/api/dokumenti/{d.id}/izvorni" download><Ikona ime="preuzmi" velicina={14} /> {t('Изворни фајл')}</a>{/if}
-          {#if d.dozvoli_preuzimanje}<span class="sitno red"><Ikona ime="preuzmi" velicina={14} /> {t('Преузимање је дозвољено (са жигом).')}</span>{:else}<span class="sitno red"><Ikona ime="oko" velicina={14} /> {t('Само преглед, без преузимања.')}</span>{/if}
+          {#if d.povucen}<span class="sitno red"><Ikona ime="oko" velicina={14} /> {t('Повучено: само преглед, без преузимања.')}</span>{:else if d.dozvoli_preuzimanje}<span class="sitno red"><Ikona ime="preuzmi" velicina={14} /> {t('Преузимање је дозвољено (са жигом).')}</span>{:else}<span class="sitno red"><Ikona ime="oko" velicina={14} /> {t('Само преглед, без преузимања.')}</span>{/if}
           <span class="razmak"></span>
           <a class="dugme tiho-dugme" href="/log?dokument={d.id}"><Ikona ime="log" velicina={14} /> {t('Историја')}</a>
+          {#if d.ja_sam_kacilac && d.status === 'objavljena' && !d.povucen}<button class="tiho" onclick={() => (povlacim = !povlacim)} aria-expanded={povlacim}><Ikona ime="povuceno" velicina={14} /> {t('Повуци документ')}</button>{/if}
           <button class="tiho" onclick={prebaciVidelo} aria-expanded={prikaziVidelo}><Ikona ime="ljudi" velicina={14} /> {t('Видело')} {t(mnozina(p.videlo, 'особа', 'особе', 'особа'))}</button>
         </div>
       </div>
     </div>
+
+    {#if povlacim && !d.povucen}
+      <form class="kartica povlacenje" onsubmit={povuci}>
+        <h2>{t('Повлачење документа')}</h2>
+        <p>{t('Документ остаје у архиви са ознаком да је повучен, а преузимање се гаси. Чланови тела, пратиоци и сви који су га отварали добијају обавештење.')}</p>
+        {#if d.tip === 'odluka'}<p class="traka zuta">{t('Повлачење не ставља одлуку ван снаге: њен статус се не мења. За то је потребна нова одлука.')}</p>{/if}
+        <label for="razlog-p">{t('Разлог (виде га сви корисници уз документ)')}</label>
+        <textarea id="razlog-p" rows="3" minlength="10" maxlength="500" required bind:value={razlogPovlacenja} {@attach (el) => el.focus()}></textarea>
+        {#if d.cenzura && d.cenzura.otkriveno !== 'potpuno'}<p class="sitno">{t('Документ има цензурисане делове: немојте их помињати у разлогу.')}</p>{/if}
+        {#if greskaPovlacenja}<p class="traka crvena" role="alert">{greskaPovlacenja}</p>{/if}
+        <div class="red">
+          <button class="glavno" disabled={saljemPovlacenje || razlogPovlacenja.trim().length < 10}><Ikona ime="povuceno" velicina={14} /> {t('Повуци документ')}</button>
+          <button type="button" class="tiho" onclick={() => (povlacim = false)}>{t('Одустани')}</button>
+        </div>
+      </form>
+    {/if}
 
     {#if pregledStanje.greska}<p class="traka crvena">{pregledStanje.greska}</p>{/if}
 
@@ -217,6 +248,10 @@
   .opis p { margin: 0.3rem 0; }
   .broj { font-family: var(--serif); color: var(--osnova-2); }
   .akcije { margin-top: 0.9rem; }
+  .povlacenje { margin-bottom: 1rem; }
+  .povlacenje h2 { margin-top: 0; }
+  .povlacenje textarea { width: 100%; }
+  .povlacenje .red { margin-top: 0.8rem; }
   .videlo { margin-bottom: 1rem; }
   .videlo h2 { margin-top: 0; }
   .cenzura { border-color: #e2d2ad; background: var(--akcent-svetao); margin-bottom: 1rem; }
