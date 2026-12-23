@@ -24,6 +24,10 @@ Izvor: master prompt korisnika. Ovde je sažet radi lakšeg rada; u slučaju sum
 ## Tela
 Puno ime, kratka oznaka (KOORD, PLEN), opis, datum osnivanja, status aktivno/ugašeno (arhiva ostaje vidljiva). Pravi samo admin.
 
+## Adresar i strana o projektu (dodato 23.12.2026)
+- Tab "Adresar": sve funkcije svih tela sa imenom i prezimenom, telefonom i mejlom; svi opštinski koordinatori, Stalni izvršni odbor, Sekretarijat, sekretari programskih grupa i ostali.
+- Strana o celom projektu, van glavnog menija, kroz izdvojenu ikonicu: ideja, sve funkcije i pravila, za testere i za programere koji preuzimaju projekat (`docs/O-PROJEKTU.md`).
+
 ## Model
 Korisnik je član najviše jednog tela u isto vreme (baza to sprečava jedinstvenim indeksom nad aktivnim članstvom; istorija ranijih članstava ostaje).
 

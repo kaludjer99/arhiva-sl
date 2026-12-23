@@ -13,6 +13,7 @@
   import { jeAdmin } from './lib/sesija.svelte';
   import Tela from './strane/Tela.svelte';
   import Telo from './strane/Telo.svelte';
+  import Adresar from './strane/Adresar.svelte';
   import Sednica from './strane/Sednica.svelte';
   import Dokument from './strane/Dokument.svelte';
   import Pretraga from './strane/Pretraga.svelte';
@@ -39,8 +40,12 @@
 
   ucitajSesiju();
 
-  // Rute: [šablon, komponenta]. Sve osim /prolaz i /nalozi zahteva prijavu.
+  // Dokumentacija je velika, a retko se otvara: učitava se tek na zahtev. Čita se i pre izbora naloga, uz demo lozinku.
+  const dokumentacija = $derived(ruta.putanja === '/o-projektu' ? import('./strane/OProjektu.svelte') : null);
+
+  // Rute: [šablon, komponenta]. Sve osim /prolaz, /nalozi i /o-projektu zahteva prijavu.
   const rute: [string, any][] = [
+    ['/adresar', Adresar],
     ['/provera', Provera],
     ['/log', Log],
     ['/profil', Profil],
@@ -87,7 +92,7 @@
     if (!sesija.ucitano) return;
     const p = ruta.putanja;
     if (!sesija.prolaz) { if (p !== '/prolaz') idi('/prolaz', true); return; }
-    if (!sesija.ja) { if (p !== '/nalozi') idi('/nalozi', true); return; }
+    if (!sesija.ja) { if (p !== '/nalozi' && p !== '/o-projektu') idi('/nalozi', true); return; }
     if (p === '/prolaz' || p === '/nalozi') idi('/', true);
   });
 </script>
@@ -98,6 +103,17 @@
   <Prolaz />
 {:else if ruta.putanja === '/nalozi'}
   <Nalozi />
+{:else if dokumentacija && sesija.prolaz}
+  {#if sesija.ja}<Zaglavlje />{/if}
+  <main>
+    {#await dokumentacija}
+      <div class="ucitavanje">{t('Учитавање…')}</div>
+    {:then strana}
+      <strana.default />
+    {:catch}
+      <div class="ucitavanje">{t('Документација није учитана. Освежите страну.')}</div>
+    {/await}
+  </main>
 {:else if sesija.ja}
   <Zaglavlje />
   <main>

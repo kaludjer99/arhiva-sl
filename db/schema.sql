@@ -49,6 +49,26 @@ CREATE INDEX clanstvo_telo ON clanstvo(telo_id);
 -- Korisnik je u najviše jednom telu u isto vreme (istorija ranijih članstava ostaje).
 CREATE UNIQUE INDEX clanstvo_jedno_telo ON clanstvo(korisnik_id) WHERE do IS NULL;
 
+-- Adresar: ko obavlja koju funkciju i kako se do njega dolazi.
+-- odeljak 'telo' sa korisnik_id: član sa nalogom; ime, mejl i članstvo se čitaju iz korisnik i clanstvo, a funkcija važi samo u telu telo_id.
+-- Svi ostali redovi su ljudi bez naloga, pa nose ime i mejl. jedinica: opština, programska grupa, tim, plenum ili univerzitet. Posetioci ovo ne menjaju, pa tabela ne ulazi u demo reset.
+CREATE TABLE kontakt (
+  id INTEGER PRIMARY KEY,
+  odeljak TEXT NOT NULL CHECK (odeljak IN ('telo', 'okrug', 'opstina', 'programska_grupa', 'tim', 'centar')),
+  telo_id INTEGER REFERENCES telo(id),
+  korisnik_id INTEGER UNIQUE REFERENCES korisnik(id),
+  funkcija TEXT NOT NULL,
+  jedinica TEXT,
+  okrug TEXT,
+  ime TEXT,
+  prezime TEXT,
+  email TEXT,
+  telefon TEXT NOT NULL,
+  CHECK ((odeljak = 'telo') = (telo_id IS NOT NULL)),
+  CHECK (korisnik_id IS NULL OR odeljak = 'telo'),
+  CHECK (korisnik_id IS NOT NULL OR (ime IS NOT NULL AND prezime IS NOT NULL AND email IS NOT NULL))
+);
+
 -- Praćenje tela koja korisnik nije član (svoje telo se prati uvek, ne upisuje se ovde).
 CREATE TABLE pracenje (
   id INTEGER PRIMARY KEY,

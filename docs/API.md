@@ -29,6 +29,7 @@ Svaka izmena traži zaglavlje `X-Arhiva: 1`, a posle prijave i `X-CSRF` (token i
 | `POST /obavestenja/procitano` | `{id?}`; bez `id` označava sve |
 | `GET /posta` | "Moja pošta (demo)" |
 | `GET /tela`, `GET /tela/:id` | tela; članove vide članovi tog tela i admin |
+| `GET /adresar` | `{tela: [{id, naziv, oznaka, clanovi}], kontakti}`; svako ima `funkcija, jedinica, ime, prezime, email, telefon`, a kontakt i `odeljak` (`okrug`, `opstina`, `programska_grupa`, `tim`, `centar`) i `okrug` |
 | `POST /provera` | `{kod?, sha256?}` → ishod `verna`, `izmenjena`, `ne_postoji` ili `kod` |
 | `GET /log` | filteri `osoba, telo, dokument, zemlja, vrsta, od, do, q, sort, strana, limit`; korisnik dobija svoje radnje ili istoriju dokumenta |
 

@@ -3,7 +3,7 @@
 //                      npm run seed -- --remote (Cloudflare)
 //                      npm run seed -- --samo-sql (samo SQL fajlovi, bez punjenja)
 import { createHash } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { normalizuj, uLatinicu } from '../../src/core/pismo';
@@ -13,6 +13,7 @@ import { zbirGlasova } from '../../src/core/pomocno';
 import { TABELE_ZA_RESET } from '../../functions/_lib/demo/tabele';
 import { lok, plusDana, rng, p, st, tekstBlokova, type Blok } from './model';
 import { KORISNICI, TELA, SEDNICE, SAMOSTALNI, GOST, SADA, type SednicaDef, type OdlukaDef, type PrilogDef, type GlasanjeDef } from './podaci';
+import { napraviKontakte } from './adresar';
 import { nacrtaj, uJpeg, slicica, pdfOdStrana, pdfOdSlike, listaPrisutnih, docx, type Zaglavlje } from './crtanje';
 
 const R = rng(20261203);
@@ -64,6 +65,7 @@ for (const k of KORISNICI) {
     });
   }
 }
+for (const k of napraviKontakte()) dodaj('kontakt', { ...k });
 // Pravilo: niko nije član više od jednog tela u isto vreme.
 for (const k of KORISNICI) {
   const t = k.tela.map((c) => ({ od: c.od.length === 10 ? c.od + 'T09:00:00Z' : c.od, do: c.do ?? '9999' })).sort((a, b) => a.od.localeCompare(b.od));
@@ -675,6 +677,17 @@ function ostalo() {
   }
 }
 
+/** Adresar za bazu koja je napunjena pre njegovog uvođenja: ista tabela i isti podaci, bez brisanja. */
+function dopunaAdresara(): string {
+  const tabela = readFileSync('db/schema.sql', 'utf8').replace(/\r\n/g, '\n').match(/CREATE TABLE kontakt \([\s\S]*?\n\);/)![0];
+  return [
+    '-- Pravi ga scripts/seed (ne menjati ručno). Dopuna postojeće baze bez brisanja podataka; može da se pokrene više puta.',
+    '-- npx wrangler d1 execute arhiva-sl --remote --file=db/dopuna-adresar.sql',
+    tabela.replace('CREATE TABLE', 'CREATE TABLE IF NOT EXISTS'),
+    ...insertovi('kontakt', T.kontakt).map((s) => s.replace('INSERT INTO', 'INSERT OR IGNORE INTO')),
+  ].join('\n') + '\n';
+}
+
 async function main() {
   const t0 = Date.now();
   console.log('Pravim dokumente');
@@ -686,7 +699,7 @@ async function main() {
   const log = await napraviLog();
 
   const tabelePodataka = [
-    'telo', 'korisnik', 'clanstvo', 'pracenje', 'sednica', 'dokument', 'tacka', 'glasanje', 'glas', 'odluka_veza', 'verzija',
+    'telo', 'korisnik', 'clanstvo', 'kontakt', 'pracenje', 'sednica', 'dokument', 'tacka', 'glasanje', 'glas', 'odluka_veza', 'verzija',
     'cenzura_deo', 'cenzura_promena', 'cenzura_stanje', 'pregled', 'neslaganje', 'obavestenje', 'posta', 'fid_videno',
     'upozorenje', 'sidrenje', 'dokument_fts',
   ];
@@ -710,6 +723,7 @@ async function main() {
     ...TABELE_ZA_RESET.map((t) => `CREATE TABLE seed_${t} AS SELECT * FROM ${t};`),
     `INSERT OR REPLACE INTO demo_stanje (kljuc, vrednost) VALUES ('seed_vreme', ${vrednost(new Date().toISOString())}), ('seed_za_trenutak', ${vrednost(SADA)}), ('poslednji_reset', ${vrednost(new Date().toISOString())});`,
   ];
+  writeFileSync('db/dopuna-adresar.sql', dopunaAdresara());
   writeFileSync(join(IZLAZ, '01-podaci.sql'), sql1.join('\n') + '\n');
   writeFileSync(join(IZLAZ, '02-fajlovi.sql'), delovi.join('\n') + '\n');
   writeFileSync(join(IZLAZ, '03-snimak.sql'), snimak.join('\n') + '\n');

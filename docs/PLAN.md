@@ -65,5 +65,5 @@ docs/              PRODUKCIJA.md (Deo B doslovno), SIMULIRANO.md, API.md (OpenAP
 
 - Stanje 23.12.2026: faze 1 do 7 su gotove, a iz faze 8 testovi i dokumentacija. Šta još nije urađeno: `docs/SIMULIRANO.md`.
 - Demo lozinku korisnik postavlja sam (`wrangler pages secret put DEMO_PASSWORD`); ne ide u repo.
-- Korisnik vidi članove samo svojih tela; interfejs bez kurziva (IBM Plex nema srpske kurzivne oblike).
+- Istoriju članstva korisnik vidi samo za svoje telo; trenutne članove svih tela, sa kontaktima, vidi u Adresaru (odluka korisnika); interfejs bez kurziva (IBM Plex nema srpske kurzivne oblike).
 - `docs/PLAN.md` u repou se ažurira na ovu verziju u fazi 1.

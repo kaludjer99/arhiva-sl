@@ -22,6 +22,7 @@
           ['/', 'Преглед', 'pregled'],
           ['/admin/nalozi', 'Налози', 'nalozi'],
           ['/admin/tela', 'Тела', 'tela'],
+          ['/adresar', 'Адресар', 'adresar'],
           ['/admin/dokumenti', 'Документи', 'dokument'],
           ['/admin/upozorenja', 'Упозорења', 'upozorenje'],
           ['/log', 'Лог', 'log'],
@@ -32,6 +33,7 @@
         ]
       : [
           ['/tela', 'Тела', 'tela'],
+          ['/adresar', 'Адресар', 'adresar'],
           ['/pretraga', 'Претрага', 'pretraga'],
           ...(sesija.ja?.tela.length ? [['/kaci', 'Окачи', 'dodaj'] as Stavka] : []),
           ['/provera', 'Провери документ', 'proveri_dokument'],
@@ -64,6 +66,7 @@
     </nav>
     <div class="razmak"></div>
     <div class="desno">
+      <a class="o-projektu" class:aktivna={aktivna('/o-projektu')} href="/o-projektu" title={t('О пројекту и документација')} aria-label={t('О пројекту и документација')}><Ikona ime="citanje" velicina={18} /></a>
       <PrekidacPisma />
       {#if sesija.ja}<Zvonce />{/if}
       {#if sesija.ja}
@@ -111,15 +114,24 @@
   .ikonica { display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; border: none; background: transparent; color: #c7ccd5; border-radius: var(--r); }
   .ikonica:hover { background: var(--osnova-2); color: #fff; }
   .hamburger { display: none; }
+  /* Izdvojeno od menija: nije deo arhive, nego opis samog projekta. */
+  .o-projektu { display: inline-grid; place-items: center; width: 34px; height: 34px; border: 1px solid #c9a85a; border-radius: 50%; color: #c9a85a; margin-right: 0.3rem; }
+  .o-projektu:hover, .o-projektu.aktivna { background: #c9a85a; color: var(--osnova); }
   .samo-mobilni { display: none !important; }
   .admin-napomena { display: inline-flex; align-items: center; gap: 0.35rem; }
   .demo { background: #263347; color: #aab3c2; font-size: 0.78rem; text-align: center; padding: 0.28rem 1rem; display: flex; justify-content: center; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
   header.admin .demo { background: #2e2a1f; color: #d8c79e; }
 
-  /* Admin ima deset stavki: naziv se vidi samo kod aktivne, ostale su ikonice sa opisom. */
+  /* Admin ima jedanaest stavki: naziv se vidi samo kod aktivne, ostale su ikonice sa opisom. */
   @media (min-width: 761px) {
     header.admin nav a:not(.aktivna) .natpis { display: none; }
     header.admin nav a:not(.aktivna) { padding: 0.5rem 0.6rem; }
+  }
+  /* Korisnik: prvo se sklanja ime uz avatar, pa natpisi, da se meni i desna strana ne preklope. */
+  @media (max-width: 1320px) { header:not(.admin) .ime { display: none; } header:not(.admin) .ja { padding: 0.25rem; } }
+  @media (min-width: 761px) and (max-width: 1150px) {
+    nav a:not(.aktivna) .natpis { display: none; }
+    nav a:not(.aktivna) { padding: 0.5rem 0.6rem; }
   }
   @media (max-width: 1100px) { .ime { display: none; } .ja { padding: 0.25rem; } }
   @media (max-width: 760px) {
@@ -137,6 +149,8 @@
     nav.otvoren .odjava-meni { display: inline-flex !important; border-top: none; margin-top: 0; padding-top: 0.6rem; }
     nav.otvoren .samo-mobilni { display: inline-flex !important; border-top: 1px solid #3a4860; margin-top: 0.3rem; padding-top: 0.7rem; }
     .ikonica { width: 34px; height: 34px; }
-    .desno { gap: 0.3rem; }
+    .desno { gap: 0.15rem; }
+    .o-projektu { width: 32px; height: 32px; margin-right: 0.15rem; }
+    .logo { gap: 0.4rem; font-size: 1.05rem; }
   }
 </style>

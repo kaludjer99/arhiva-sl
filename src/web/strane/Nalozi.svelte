@@ -3,6 +3,7 @@
   import { t } from '../lib/pismo.svelte';
   import { ucitajSesiju } from '../lib/sesija.svelte';
   import { idi } from '../lib/ruter.svelte';
+  import Ikona from '../komponente/Ikona.svelte';
   import PrekidacPisma from '../komponente/PrekidacPisma.svelte';
 
   interface Nalog {
@@ -35,6 +36,7 @@
       <p class="sitno">{t('Сваки налог показује други део система. Пријава је једним кликом; у правом систему пријава иде уз лозинку и обавезну двофакторску потврду.')}</p>
     </div>
     <div class="razmak"></div>
+    <a class="dugme" href="/o-projektu"><Ikona ime="citanje" velicina={16} /> {t('О пројекту и документација')}</a>
     <PrekidacPisma />
   </div>
 

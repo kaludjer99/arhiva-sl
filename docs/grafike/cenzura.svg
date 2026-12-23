@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" role="img" aria-label="Цензура са два рока: шта ко види и када" font-family="'IBM Plex Sans', system-ui, sans-serif">
+  <defs><marker id="s-cenzura" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8a909b"/></marker></defs>
+  <text x="10" y="24" font-size="15" fill="#1d232c" text-anchor="start" font-weight="600">Сви остали виде</text>
+  <rect x="82" y="52" width="96" height="120" rx="3" fill="#ffffff" stroke="#cfc8b9" stroke-width="1.5"/>
+  <rect x="94" y="68" width="72" height="4" fill="#cfc8b9"/>
+  <rect x="94" y="84" width="72" height="11" fill="#1d232c"/>
+  <rect x="94" y="100" width="60" height="11" fill="#1d232c"/>
+  <rect x="94" y="116" width="66" height="4" fill="#cfc8b9"/>
+  <rect x="94" y="132" width="72" height="11" fill="#1d232c"/>
+  <rect x="94" y="148" width="44" height="4" fill="#cfc8b9"/>
+  <rect x="332" y="52" width="96" height="120" rx="3" fill="#ffffff" stroke="#cfc8b9" stroke-width="1.5"/>
+  <rect x="344" y="68" width="72" height="4" fill="#cfc8b9"/>
+  <rect x="344" y="84" width="72" height="4" fill="#cfc8b9"/>
+  <rect x="344" y="100" width="60" height="4" fill="#cfc8b9"/>
+  <rect x="344" y="116" width="66" height="4" fill="#cfc8b9"/>
+  <rect x="344" y="132" width="72" height="11" fill="#1d232c"/>
+  <rect x="344" y="148" width="44" height="4" fill="#cfc8b9"/>
+  <rect x="582" y="52" width="96" height="120" rx="3" fill="#ffffff" stroke="#cfc8b9" stroke-width="1.5"/>
+  <rect x="594" y="68" width="72" height="4" fill="#cfc8b9"/>
+  <rect x="594" y="84" width="72" height="4" fill="#cfc8b9"/>
+  <rect x="594" y="100" width="60" height="4" fill="#cfc8b9"/>
+  <rect x="594" y="116" width="66" height="4" fill="#cfc8b9"/>
+  <rect x="594" y="132" width="72" height="4" fill="#cfc8b9"/>
+  <rect x="594" y="148" width="44" height="4" fill="#cfc8b9"/>
+  <path d="M10 200H748" fill="none" stroke="#8a909b" stroke-width="1.8" marker-end="url(#s-cenzura)"/>
+  <circle cx="12" cy="200" r="5" fill="#8a6d2f"/>
+  <text x="10" y="222" font-size="13" fill="#5a6372" text-anchor="start">објава</text>
+  <circle cx="257" cy="200" r="5" fill="#8a6d2f"/>
+  <text x="255" y="222" font-size="13" fill="#5a6372" text-anchor="start">први рок</text>
+  <circle cx="507" cy="200" r="5" fill="#8a6d2f"/>
+  <text x="505" y="222" font-size="13" fill="#5a6372" text-anchor="start">други рок</text>
+  <path d="M257 44V194" fill="none" stroke="#8a909b" stroke-width="1.8" stroke-dasharray="6 5"/>
+  <path d="M507 44V194" fill="none" stroke="#8a909b" stroke-width="1.8" stroke-dasharray="6 5"/>
+  <rect x="10" y="236" width="740" height="28" rx="4" fill="#f4ecd9"/>
+  <text x="380" y="255" font-size="14" fill="#1d232c" text-anchor="middle">Качилац све време види цео оригинал</text>
+</svg>

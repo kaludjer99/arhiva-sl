@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 262" role="img" aria-label="Пут документа од нацрта до објаве" font-family="'IBM Plex Sans', system-ui, sans-serif">
+  <defs><marker id="s-put-dokumenta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8a909b"/></marker></defs>
+  <rect x="10" y="76" width="140" height="62" rx="4" fill="#ffffff" stroke="#cfc8b9" stroke-width="1.5"/>
+  <text x="80" y="102.5" font-size="15" fill="#1d232c" text-anchor="middle" font-weight="600">Нацрт</text>
+  <text x="80" y="121.5" font-size="13" fill="#5a6372" text-anchor="middle">види само качилац</text>
+  <path d="M150 107H206" fill="none" stroke="#8a909b" stroke-width="1.8" marker-end="url(#s-put-dokumenta)"/>
+  <text x="178" y="97" font-size="13" fill="#5a6372" text-anchor="middle">слање</text>
+  <rect x="208" y="76" width="150" height="62" rx="4" fill="#f4ecd9" stroke="#c9a85a" stroke-width="1.5"/>
+  <text x="283" y="102.5" font-size="15" fill="#1d232c" text-anchor="middle" font-weight="600">Чека потврду</text>
+  <text x="283" y="121.5" font-size="13" fill="#5a6372" text-anchor="middle">види само тело</text>
+  <path d="M358 107H438" fill="none" stroke="#8a909b" stroke-width="1.8" marker-end="url(#s-put-dokumenta)"/>
+  <text x="398" y="97" font-size="13" fill="#5a6372" text-anchor="middle">потврда</text>
+  <rect x="440" y="76" width="130" height="62" rx="4" fill="#e6f1ea" stroke="#2e6b4c" stroke-width="1.5"/>
+  <text x="505" y="102.5" font-size="15" fill="#1d232c" text-anchor="middle" font-weight="600">Објављено</text>
+  <text x="505" y="121.5" font-size="13" fill="#5a6372" text-anchor="middle">виде сви</text>
+  <path d="M255 138V190" fill="none" stroke="#8a909b" stroke-width="1.8" marker-end="url(#s-put-dokumenta)"/>
+  <path d="M315 190V140" fill="none" stroke="#8a909b" stroke-width="1.8" marker-end="url(#s-put-dokumenta)"/>
+  <text x="246" y="170" font-size="13" fill="#5a6372" text-anchor="end">разлог</text>
+  <text x="324" y="170" font-size="13" fill="#5a6372" text-anchor="start">поново</text>
+  <rect x="208" y="192" width="150" height="48" rx="4" fill="#f8e6e4" stroke="#9b2c2c" stroke-width="1.5"/>
+  <text x="283" y="221" font-size="15" fill="#1d232c" text-anchor="middle" font-weight="600">Враћено</text>
+  <path d="M570 107H594V34H618" fill="none" stroke="#8a909b" stroke-width="1.8" marker-end="url(#s-put-dokumenta)"/>
+  <path d="M570 107H618" fill="none" stroke="#8a909b" stroke-width="1.8" marker-end="url(#s-put-dokumenta)"/>
+  <path d="M570 107H594V180H618" fill="none" stroke="#8a909b" stroke-width="1.8" marker-end="url(#s-put-dokumenta)"/>
+  <rect x="620" y="8" width="130" height="52" rx="4" fill="#ffffff" stroke="#cfc8b9" stroke-width="1.5"/>
+  <text x="685" y="29.5" font-size="15" fill="#1d232c" text-anchor="middle" font-weight="600">Нова верзија</text>
+  <text x="685" y="48.5" font-size="13" fill="#5a6372" text-anchor="middle">стара остаје</text>
+  <rect x="620" y="81" width="130" height="52" rx="4" fill="#ffffff" stroke="#cfc8b9" stroke-width="1.5"/>
+  <text x="685" y="102.5" font-size="15" fill="#1d232c" text-anchor="middle" font-weight="600">Ван снаге</text>
+  <text x="685" y="121.5" font-size="13" fill="#5a6372" text-anchor="middle">за одлуке</text>
+  <rect x="620" y="154" width="130" height="52" rx="4" fill="#ffffff" stroke="#cfc8b9" stroke-width="1.5"/>
+  <text x="685" y="175.5" font-size="15" fill="#1d232c" text-anchor="middle" font-weight="600">Повучено</text>
+  <text x="685" y="194.5" font-size="13" fill="#5a6372" text-anchor="middle">разлог је видљив</text>
+</svg>

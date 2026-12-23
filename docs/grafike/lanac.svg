@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 196" role="img" aria-label="Ланац записа у логу и место прекида" font-family="'IBM Plex Sans', system-ui, sans-serif">
+  <defs><marker id="s-lanac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8a909b"/></marker></defs>
+  <rect x="10" y="40" width="160" height="92" rx="4" fill="#ffffff" stroke="#cfc8b9" stroke-width="1.5"/>
+  <text x="90" y="72" font-size="15" fill="#1d232c" text-anchor="middle" font-weight="600">Запис 101</text>
+  <text x="90" y="91" font-size="13" fill="#5a6372" text-anchor="middle">претходни: 3f2a</text>
+  <text x="90" y="110" font-size="13" fill="#5a6372" text-anchor="middle">свој: 7c91</text>
+  <path d="M170 86H204" fill="none" stroke="#8a909b" stroke-width="1.8" marker-end="url(#s-lanac)"/>
+  <rect x="206" y="40" width="160" height="92" rx="4" fill="#f8e6e4" stroke="#9b2c2c" stroke-width="1.5"/>
+  <text x="286" y="72" font-size="15" fill="#1d232c" text-anchor="middle" font-weight="600">Запис 102</text>
+  <text x="286" y="91" font-size="13" fill="#5a6372" text-anchor="middle">претходни: 7c91</text>
+  <text x="286" y="110" font-size="13" fill="#5a6372" text-anchor="middle">свој: b04e</text>
+  <path d="M366 86H400" fill="none" stroke="#9b2c2c" stroke-width="1.8" stroke-dasharray="6 5"/>
+  <rect x="402" y="40" width="160" height="92" rx="4" fill="#ffffff" stroke="#cfc8b9" stroke-width="1.5"/>
+  <text x="482" y="72" font-size="15" fill="#1d232c" text-anchor="middle" font-weight="600">Запис 103</text>
+  <text x="482" y="91" font-size="13" fill="#5a6372" text-anchor="middle">претходни: e85d</text>
+  <text x="482" y="110" font-size="13" fill="#5a6372" text-anchor="middle">свој: 19af</text>
+  <path d="M562 86H596" fill="none" stroke="#8a909b" stroke-width="1.8" marker-end="url(#s-lanac)"/>
+  <rect x="598" y="40" width="160" height="92" rx="4" fill="#ffffff" stroke="#cfc8b9" stroke-width="1.5"/>
+  <text x="678" y="72" font-size="15" fill="#1d232c" text-anchor="middle" font-weight="600">Запис 104</text>
+  <text x="678" y="91" font-size="13" fill="#5a6372" text-anchor="middle">претходни: 19af</text>
+  <text x="678" y="110" font-size="13" fill="#5a6372" text-anchor="middle">свој: 62d0</text>
+  <text x="286" y="24" font-size="13" fill="#9b2c2c" text-anchor="middle">накнадно измењен</text>
+  <path d="M383 100V150" fill="none" stroke="#9b2c2c" stroke-width="1.8"/>
+  <text x="383" y="170" font-size="14" fill="#9b2c2c" text-anchor="middle">Прекид: запис 103 памти отисак e85d, а запис 102 сада даје b04e.</text>
+</svg>

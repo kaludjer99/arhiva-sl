@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 556" role="img" aria-label="Органи покрета и њихови односи" font-family="'IBM Plex Sans', system-ui, sans-serif">
+  <defs><marker id="s-organi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8a909b"/></marker></defs>
+  <rect x="265" y="8" width="230" height="46" rx="4" fill="#ffffff" stroke="#cfc8b9" stroke-width="1.5"/>
+  <text x="380" y="36" font-size="15" fill="#1d232c" text-anchor="middle" font-weight="600">Пленуми</text>
+  <path d="M380 54V84" fill="none" stroke="#8a909b" stroke-width="1.8" marker-end="url(#s-organi)"/>
+  <text x="392" y="74" font-size="13" fill="#5a6372" text-anchor="start">бирају</text>
+  <rect x="265" y="86" width="230" height="62" rx="4" fill="#f4ecd9" stroke="#c9a85a" stroke-width="1.5"/>
+  <text x="380" y="112.5" font-size="15" fill="#1d232c" text-anchor="middle" font-weight="600">Надзорни одбор</text>
+  <text x="380" y="131.5" font-size="13" fill="#5a6372" text-anchor="middle">члан и заменик из сваког пленума</text>
+  <path d="M380 148V206" fill="none" stroke="#8a909b" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#s-organi)"/>
+  <path d="M380 176H125V206" fill="none" stroke="#8a909b" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#s-organi)"/>
+  <path d="M380 176H635V206" fill="none" stroke="#8a909b" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#s-organi)"/>
+  <rect x="10" y="208" width="230" height="82" rx="4" fill="#1f2a3a" stroke="#1f2a3a" stroke-width="1.5"/>
+  <text x="125" y="235" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="600">Скупштина општина</text>
+  <text x="125" y="254" font-size="13" fill="#c7ccd5" text-anchor="middle">усваја правилник, смењује</text>
+  <text x="125" y="273" font-size="13" fill="#c7ccd5" text-anchor="middle">чланове сталног састава</text>
+  <rect x="265" y="208" width="230" height="82" rx="4" fill="#1f2a3a" stroke="#1f2a3a" stroke-width="1.5"/>
+  <text x="380" y="235" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="600">Извршни одбор</text>
+  <text x="380" y="254" font-size="13" fill="#c7ccd5" text-anchor="middle">стални састав, 15 чланова</text>
+  <text x="380" y="273" font-size="13" fill="#c7ccd5" text-anchor="middle">води координатор</text>
+  <rect x="520" y="208" width="230" height="82" rx="4" fill="#1f2a3a" stroke="#1f2a3a" stroke-width="1.5"/>
+  <text x="635" y="235" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="600">Секретаријат</text>
+  <text x="635" y="254" font-size="13" fill="#c7ccd5" text-anchor="middle">програмских група</text>
+  <text x="635" y="273" font-size="13" fill="#c7ccd5" text-anchor="middle">11 чланова</text>
+  <path d="M495 249H520" fill="none" stroke="#8a6d2f" stroke-width="1.8"/>
+  <path d="M125 290V330" fill="none" stroke="#8a909b" stroke-width="1.8"/>
+  <path d="M380 290V330" fill="none" stroke="#8a909b" stroke-width="1.8"/>
+  <path d="M635 290V330" fill="none" stroke="#8a909b" stroke-width="1.8"/>
+  <rect x="10" y="330" width="230" height="82" rx="4" fill="#ffffff" stroke="#cfc8b9" stroke-width="1.5"/>
+  <text x="125" y="357" font-size="15" fill="#1d232c" text-anchor="middle" font-weight="600">Општински координатори</text>
+  <text x="125" y="376" font-size="13" fill="#5a6372" text-anchor="middle">по један из сваке</text>
+  <text x="125" y="395" font-size="13" fill="#5a6372" text-anchor="middle">општине и града</text>
+  <rect x="265" y="330" width="230" height="82" rx="4" fill="#ffffff" stroke="#cfc8b9" stroke-width="1.5"/>
+  <text x="380" y="357" font-size="15" fill="#1d232c" text-anchor="middle" font-weight="600">Проширени састав</text>
+  <text x="380" y="376" font-size="13" fill="#5a6372" text-anchor="middle">окружни координатори</text>
+  <text x="380" y="395" font-size="13" fill="#5a6372" text-anchor="middle">и стручни тимови, без гласа</text>
+  <rect x="520" y="330" width="230" height="82" rx="4" fill="#ffffff" stroke="#cfc8b9" stroke-width="1.5"/>
+  <text x="635" y="357" font-size="15" fill="#1d232c" text-anchor="middle" font-weight="600">Програмске групе</text>
+  <text x="635" y="376" font-size="13" fill="#5a6372" text-anchor="middle">свака бира свог секретара</text>
+  <text x="635" y="395" font-size="13" fill="#5a6372" text-anchor="middle">на шест месеци</text>
+  <path d="M380 412V436" fill="none" stroke="#8a909b" stroke-width="1.8"/>
+  <path d="M635 412V436" fill="none" stroke="none" stroke-width="1.8"/>
+  <path d="M750 249H756V467H750" fill="none" stroke="#8a909b" stroke-width="1.8"/>
+  <rect x="265" y="436" width="230" height="62" rx="4" fill="#ffffff" stroke="#cfc8b9" stroke-width="1.5"/>
+  <text x="380" y="462.5" font-size="15" fill="#1d232c" text-anchor="middle" font-weight="600">Центар за образовање</text>
+  <text x="380" y="481.5" font-size="13" fill="#5a6372" text-anchor="middle">и развој</text>
+  <rect x="520" y="436" width="230" height="62" rx="4" fill="#ffffff" stroke="#cfc8b9" stroke-width="1.5"/>
+  <text x="635" y="462.5" font-size="15" fill="#1d232c" text-anchor="middle" font-weight="600">ТКК и Спољнополитички</text>
+  <text x="635" y="481.5" font-size="13" fill="#5a6372" text-anchor="middle">тимови са својим секретарима</text>
+  <path d="M10 534H50" fill="none" stroke="#8a909b" stroke-width="1.8"/>
+  <text x="60" y="539" font-size="13" fill="#5a6372" text-anchor="start">састав</text>
+  <path d="M150 534H190" fill="none" stroke="#8a909b" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#s-organi)"/>
+  <text x="200" y="539" font-size="13" fill="#5a6372" text-anchor="start">надзор</text>
+  <path d="M290 534H330" fill="none" stroke="#8a6d2f" stroke-width="1.8"/>
+  <text x="340" y="539" font-size="13" fill="#5a6372" text-anchor="start">узајамни суспензивни вето</text>
+</svg>
