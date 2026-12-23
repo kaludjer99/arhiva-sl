@@ -32,7 +32,7 @@ export function tekstBlokova(blokovi: Blok[], skriveni: Set<string> = new Set())
         case 'naslov': case 'podnaslov': case 'h': return b.t;
         case 'meta': case 'p': return runs(b.r);
         case 'stavka': return (b.broj ? b.broj + ' ' : '') + runs(b.r);
-        case 'tabela': return b.zaglavlje.join(' ') + ' ' + b.redovi.map((r) => runs(r)).join(' ');
+        case 'tabela': return b.zaglavlje.join(' ') + ' ' + b.redovi.map((r) => r.map((x) => runs([x])).filter(Boolean).join(' ')).join(' ');
         case 'potpisi': return b.potpisi.map((x) => `${x.uloga} ${x.ime}`).join(' ');
         default: return '';
       }

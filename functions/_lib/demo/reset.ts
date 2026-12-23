@@ -5,6 +5,7 @@
 import { createMiddleware } from 'hono/factory';
 import { jedan, sada } from '../db';
 import { upisiLog } from '../log';
+import { nocniPosao } from '../nocni';
 import type { App, MetaZahteva } from '../tipovi';
 import { TABELE_ZA_RESET } from './tabele';
 
@@ -63,6 +64,7 @@ export async function resetuj(db: D1Database, m: MetaZahteva | null, razlog: 'no
   console.log(`demo reset (${razlog}): upisano redova ${upisano}, pročitano ${procitano}`);
   // Korisnik koji je resetovao možda više ne postoji u vraćenim podacima samo ako je nov; demo nalozi uvek postoje.
   await upisiLog(db, m, { korisnik_id: korisnikId, akcija: 'demo_reset', podaci: { razlog } });
+  await nocniPosao(db);
   sledecaProvera = 0;
   return true;
 }

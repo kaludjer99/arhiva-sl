@@ -74,6 +74,19 @@ export function lokalniDan(iso: string): string {
   return `${p.year}-${p.month.padStart(2, '0')}-${p.day.padStart(2, '0')}`;
 }
 
+/** Početak dana (00:00 po Beogradu) u UTC; `pomeraj` = broj dana unapred. Radi i preko promene letnjeg vremena. */
+export function pocetakDana(dan: string, pomeraj = 0): string {
+  const [g, m, d] = dan.split('-').map(Number);
+  const ponoc = Date.UTC(g, m - 1, d + pomeraj);
+  const cilj = new Date(ponoc).toISOString().slice(0, 10);
+  // Beograd je UTC+1 ili UTC+2: ponoć je ona od dve mogućnosti koja lokalno pada u 0 sati traženog dana.
+  for (const sati of [2, 1]) {
+    const iso = new Date(ponoc - sati * 3600_000).toISOString();
+    if (lokalniDan(iso) === cilj && lokalniSat(iso) === 0) return iso;
+  }
+  return new Date(ponoc).toISOString();
+}
+
 export function lokalniSat(iso: string): number {
   return Number(delovi(iso).hour);
 }

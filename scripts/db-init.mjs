@@ -9,8 +9,8 @@ const koren = join(dirname(fileURLToPath(import.meta.url)), '..');
 const udaljeno = process.argv.includes('--remote');
 
 export function wrangler(args) {
-  const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx';
-  execFileSync(npx, ['wrangler', ...args], { cwd: koren, stdio: 'inherit', shell: process.platform === 'win32' });
+  // Bez ljuske (npx.cmd je traži na Windows-u): putanja projekta može da sadrži razmake.
+  execFileSync(process.execPath, [join(koren, 'node_modules/wrangler/bin/wrangler.js'), ...args], { cwd: koren, stdio: 'inherit' });
 }
 
 export function izvrsiFajl(putanja, remote = udaljeno) {

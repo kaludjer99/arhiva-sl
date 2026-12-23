@@ -15,6 +15,10 @@ export default defineConfig({
     proxy: { '/api': 'http://localhost:8788' },
   },
   test: {
-    include: ['src/**/*.test.ts', 'functions/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'tests/**/*.test.ts'],
+    // API testovi rade nad pravim (lokalnim) D1; demo podaci se prave jednom pre svih testova.
+    globalSetup: ['tests/api/priprema.ts'],
+    testTimeout: 20_000,
+    hookTimeout: 60_000,
   },
 });

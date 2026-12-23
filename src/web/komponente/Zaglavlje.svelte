@@ -22,6 +22,8 @@
           ['/', 'Преглед', 'pregled'],
           ['/admin/nalozi', 'Налози', 'nalozi'],
           ['/admin/tela', 'Тела', 'tela'],
+          ['/admin/dokumenti', 'Документи', 'dokument'],
+          ['/admin/upozorenja', 'Упозорења', 'upozorenje'],
           ['/log', 'Лог', 'log'],
           ['/admin/izvor', 'Извор цурења', 'izvor'],
           ['/integritet', 'Интегритет', 'integritet'],
@@ -114,7 +116,7 @@
   .demo { background: #263347; color: #aab3c2; font-size: 0.78rem; text-align: center; padding: 0.28rem 1rem; display: flex; justify-content: center; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
   header.admin .demo { background: #2e2a1f; color: #d8c79e; }
 
-  /* Admin ima sedam stavki: naziv se vidi samo kod aktivne, ostale su ikonice sa opisom. */
+  /* Admin ima deset stavki: naziv se vidi samo kod aktivne, ostale su ikonice sa opisom. */
   @media (min-width: 761px) {
     header.admin nav a:not(.aktivna) .natpis { display: none; }
     header.admin nav a:not(.aktivna) { padding: 0.5rem 0.6rem; }

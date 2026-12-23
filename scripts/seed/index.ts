@@ -149,7 +149,7 @@ async function napraviVerziju(
       const prethodne = (T.cenzura_promena ?? []).filter((r) => r.deo_id === deo.id);
       const stari = prethodne.length ? (prethodne[prethodne.length - 1].novi_rok as string) : deo.pocetniRok;
       dodaj('cenzura_promena', { id: id('cenzura_promena'), deo_id: deo.id, stari_rok: stari, novi_rok: pr.novi, vreme: pr.vreme, korisnik_id: d.okacio });
-      dog({ vreme: pr.vreme, korisnik_id: d.okacio, akcija: 'promena_roka_cenzure', telo_id: teloPo[d.teloOz].id, dokument_id: d.id, dokument_broj: d.broj, verzija: brojVerzije, podaci: { deo: pr.deo, stari_rok: stari, novi_rok: pr.novi } });
+      dog({ vreme: pr.vreme, korisnik_id: d.okacio, akcija: 'promena_roka_cenzure', telo_id: teloPo[d.teloOz].id, dokument_id: d.id, dokument_broj: d.broj, verzija: brojVerzije, podaci: { deo: delovi.indexOf(deo) + 1, stari_rok: stari, novi_rok: pr.novi } });
     }
     // stanja: S0 (sve skriveno), pa redom otkrivanje po početnom roku
     const poRoku = [...delovi].sort((a, b) => a.pocetniRok.localeCompare(b.pocetniRok));
@@ -316,7 +316,7 @@ async function sednice() {
       dogObjave(d);
       if (o.verzija2) {
         await napraviVerziju(d, 2, odlukaBlokovi(o, s, o.verzija2.clanovi), 'pdf', o.verzija2.dan, o.verzija2.razlog, undefined, v1.sha);
-        dog({ vreme: o.verzija2.dan, korisnik_id: s.okacio, akcija: 'nova_verzija', telo_id: telo.id, dokument_id: d.id, dokument_broj: d.broj, verzija: 2, podaci: { razlog: o.verzija2.razlog } });
+        dog({ vreme: o.verzija2.dan, korisnik_id: s.okacio, akcija: 'nova_verzija', telo_id: telo.id, dokument_id: d.id, dokument_broj: d.broj, verzija: 2 });
         dog({ vreme: plusDana(o.verzija2.dan, 0, 3), korisnik_id: s.potvrdio!, akcija: 'potvrda_objave', telo_id: telo.id, dokument_id: d.id, dokument_broj: d.broj, verzija: 2 });
       }
       if (o.menja && dokPoKljucu[o.menja]) {
@@ -370,7 +370,7 @@ async function sednice() {
     });
     await napraviVerziju(d, 1, sa.blokovi, 'pdf', sa.okaceno, null, undefined, null);
     dogObjave(d);
-    if (sa.povucen) dog({ vreme: sa.povucen.vreme, korisnik_id: sa.okacio, akcija: 'povlacenje_dokumenta', telo_id: teloPo[sa.telo].id, dokument_id: d.id, dokument_broj: d.broj, podaci: { razlog: sa.povucen.razlog } });
+    if (sa.povucen) dog({ vreme: sa.povucen.vreme, korisnik_id: sa.okacio, akcija: 'povlacenje_dokumenta', telo_id: teloPo[sa.telo].id, dokument_id: d.id, dokument_broj: d.broj });
   }
   console.log();
 }
@@ -515,7 +515,7 @@ function obavestenjaIDogadjaji() {
   dog({ vreme: '2026-11-20T00:00:00Z', korisnik_id: null, akcija: 'cenzura_istekla', telo_id: teloPo.IOS.id, dokument_id: kontakti.id, dokument_broj: kontakti.broj, verzija: 1, podaci: { otkriveno: 'original' } });
   for (const cl of clanovi('IOS', '2026-11-20T00:00:00Z')) zvonce(cl, 'cenzura_istekla', `Истекла цензура: документ ${kontakti.broj} је сада видљив у целости.`, `/dokument/${kontakti.id}`, '2026-11-20T00:00:00Z', 1);
   const incident = dokPoKljucu['incident'];
-  dog({ vreme: '2026-11-01T00:00:00Z', korisnik_id: null, akcija: 'cenzura_istekla', telo_id: teloPo.NO.id, dokument_id: incident.id, dokument_broj: incident.broj, verzija: 1, podaci: { otkriveno: 'delimicno', deo: 'Имена сведока' } });
+  dog({ vreme: '2026-11-01T00:00:00Z', korisnik_id: null, akcija: 'cenzura_istekla', telo_id: teloPo.NO.id, dokument_id: incident.id, dokument_broj: incident.broj, verzija: 1, podaci: { otkriveno: 'delimicno', deo: 1 } });
   for (const cl of clanovi('NO', '2026-11-01T00:00:00Z')) zvonce(cl, 'cenzura_istekla', `Делимично откривен документ ${incident.broj}.`, `/dokument/${incident.id}`, '2026-11-01T00:00:00Z', 1);
 
   // Neslaganja

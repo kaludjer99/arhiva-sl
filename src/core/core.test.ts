@@ -3,7 +3,7 @@ import { normalizuj, uLatinicu } from './pismo';
 import { POCETNI_HASH, hashZapisa, proveriLanac, type ZapisSaHashom } from './lanac';
 import { opisiCenzuru, trenutniRokovi, vidljivaVerzija, proveriPromenuRoka } from './cenzura';
 import { mozeDaPotvrdi, mozeDaVidiSadrzaj, adminVidiMetapodatke, type Akter } from './prava';
-import { sledeciBrojOdluke, noviKodPregleda, jeKodPregleda, zbirGlasova, datum, datumVreme, ocistiKod } from './pomocno';
+import { pocetakDana, sledeciBrojOdluke, noviKodPregleda, jeKodPregleda, zbirGlasova, datum, datumVreme, ocistiKod } from './pomocno';
 
 describe('pismo', () => {
   it('transliteruje ćirilicu', () => {
@@ -137,5 +137,15 @@ describe('članstvo u jednom telu', () => {
     expect(proveriNovoClanstvo([], 2)).toBeNull();
     expect(proveriNovoClanstvo([3], 2)).toMatch(/drugog tela/);
     expect(proveriNovoClanstvo([2], 2)).toMatch(/već član ovog/);
+  });
+});
+
+describe('dan po Beogradu', () => {
+  it('ponoć zimi, leti i na dan promene vremena', () => {
+    expect(pocetakDana('2026-12-03')).toBe('2026-12-02T23:00:00.000Z');
+    expect(pocetakDana('2026-07-01')).toBe('2026-06-30T22:00:00.000Z');
+    expect(pocetakDana('2026-03-29')).toBe('2026-03-28T23:00:00.000Z');
+    expect(pocetakDana('2026-03-29', 1)).toBe('2026-03-29T22:00:00.000Z');
+    expect(pocetakDana('2026-12-31', 1)).toBe('2026-12-31T23:00:00.000Z');
   });
 });

@@ -15,6 +15,7 @@ export const VRSTA: Record<string, { ikona: string; boja: string }> = {
   neslaganje: { ikona: 'zastava', boja: 'zuta' },
   promena_roka: { ikona: 'kalendar', boja: 'akcent' },
   cenzura_istekla: { ikona: 'katanac', boja: 'akcent' },
+  rok_istice: { ikona: 'sat', boja: 'zuta' },
   clanstvo: { ikona: 'ljudi', boja: 'plava' },
   novi_uredjaj: { ikona: 'upozorenje', boja: 'zuta' },
   zakljucan: { ikona: 'katanac', boja: 'crvena' },

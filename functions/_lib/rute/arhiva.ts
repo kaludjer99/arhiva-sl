@@ -215,7 +215,7 @@ arhiva.put('/dokumenti/:id/rok', samoKorisnik, async (c) => {
   ];
   await upisiLog(db, meta(c), {
     korisnik_id: ja.id, akcija: 'promena_roka_cenzure', telo_id: u.d.telo_id, dokument_id: did, dokument_broj: u.d.broj, verzija: u.poslednja.broj,
-    podaci: { deo: deo.oznaka, stari_rok: deo.rok, novi_rok: rok, smer: rok > deo.rok ? 'produzen' : 'skracen' }, pretraga: [`${ja.ime} ${ja.prezime}`],
+    podaci: { deo: u.delovi.indexOf(deo) + 1, stari_rok: deo.rok, novi_rok: rok, smer: rok > deo.rok ? 'produzen' : 'skracen' }, pretraga: [`${ja.ime} ${ja.prezime}`],
   }, naredbe);
   const [u2] = await ucitaj(db, 'id = ?', did);
   const [im, tl] = await Promise.all([imena(db), tela(db)]);

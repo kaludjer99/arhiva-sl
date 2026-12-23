@@ -1,10 +1,11 @@
 // Admin: nalozi, članstvo, zaključavanje, upozorenja, utvrđivanje izvora.
 // Pravilo: nijedan odgovor ove grupe ne sadrži naslov, opis, tekst ni fajl dokumenta (samo broj, tip, telo, ID, datume).
 import { Hono } from 'hono';
-import { proveriNovoClanstvo } from '../../../src/core/prava';
+import { adminVidiMetapodatke, proveriNovoClanstvo } from '../../../src/core/prava';
 import { jeKodPregleda } from '../../../src/core/pomocno';
 import { uLatinicu } from '../../../src/core/pismo';
 import { DAN, jedan, meta, pre, sada, sve } from '../db';
+import { adminDokument, akterObjekta, imena, tela, ucitaj } from '../katalog';
 import { upisiLog } from '../log';
 import { DemoPosta, telo as teloMejla, zvonce } from '../obavestenja';
 import { prijavljen, samoAdmin } from '../sesija';
@@ -157,6 +158,15 @@ admin.post('/admin/clanstvo/:id/ukloni', async (c) => {
     ...ostali.map((x) => zvonce(db, x.korisnik_id, 'clanstvo', `${cl.ime} ${cl.prezime} више није члан тела ${cl.naziv}.`, `/telo/${cl.telo_id}`)),
   ]);
   return c.json({ ok: true });
+});
+
+// ---------------------------------------------------------------- dokumenti (samo metapodaci)
+admin.get('/admin/dokumenti', async (c) => {
+  const ja = c.get('ja');
+  const db = c.env.DB;
+  const docs = (await ucitaj(db, "status <> 'nacrt'")).filter((u) => adminVidiMetapodatke(ja, akterObjekta(u)));
+  const [im, tl] = await Promise.all([imena(db), tela(db)]);
+  return c.json({ dokumenti: docs.map((u) => adminDokument(u, im, tl)).sort((a, b) => b.okaceno.localeCompare(a.okaceno) || b.id - a.id) });
 });
 
 // ---------------------------------------------------------------- upozorenja

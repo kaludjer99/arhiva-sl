@@ -79,8 +79,8 @@ export function mozeKorisnik(ja: PrijavljenKorisnik, u: UcitanDokument) {
 export function vidljivo(u: UcitanDokument, korisnikId: number, verzija: RedVerzije = u.poslednja): VidljivaVerzija {
   const istaVerzija = verzija.id === u.poslednja.id;
   if (!verzija.cenzurisana) return { vrsta: 'original', razlog: 'bez_cenzure' };
-  // Starije verzije cenzurisanog dokumenta: isto pravilo, sa njihovim delovima (u demo podacima ih nema).
-  if (!istaVerzija) return { vrsta: 'original', razlog: 'bez_cenzure' };
+  // Starija cenzurisana verzija: njeni rokovi se ovde ne učitavaju, pa original dobija samo kačilac (u demo podacima ih nema).
+  if (!istaVerzija) return korisnikId === u.d.okacio_id ? { vrsta: 'original', razlog: 'kacilac' } : { vrsta: 'stanje', stanjeId: -1 };
   return vidljivaVerzija(u.delovi, u.stanja.map((s) => ({ id: s.id, otkriveniDelovi: s.otkriveni })), sada(), korisnikId === u.d.okacio_id);
 }
 
@@ -161,7 +161,7 @@ export function korisnickiDokument(u: UcitanDokument, ja: PrijavljenKorisnik, im
 export function adminDokument(u: UcitanDokument, im: Imena, tl: Map<number, Telo>) {
   return {
     id: u.d.id,
-    broj: u.d.broj,
+    broj: u.d.broj.startsWith('PRIVREMENI') ? null : u.d.broj,
     tip: u.d.tip,
     telo: tl.get(u.d.telo_id),
     sednica_id: u.d.sednica_id,

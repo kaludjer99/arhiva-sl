@@ -25,8 +25,8 @@
     ['korisnici', 'Активних корисника', 'ljudi', '/admin/nalozi'],
     ['zakljucani', 'Закључаних налога', 'katanac', '/admin/nalozi'],
     ['tela', 'Активних тела', 'tela', '/admin/tela'],
-    ['dokumenti', 'Објављених докумената', 'dokument', '/log?vrsta=kacenje'],
-    ['ceka_potvrdu', 'Седница чека потврду', 'sat', '/log?vrsta=kacenje'],
+    ['dokumenti', 'Објављених докумената', 'dokument', '/admin/dokumenti'],
+    ['ceka_potvrdu', 'Седница чека потврду', 'sat', '/admin/dokumenti'],
     ['otvaranja_dan', 'Отварања у последња 24 сата', 'oko', '/log?vrsta=otvaranje'],
     ['neuspesne_dan', 'Неуспешних пријава (24 сата)', 'upozorenje', '/log?vrsta=prijava_neuspesna'],
     ['zapisa', 'Записа у логу', 'log', '/integritet'],
@@ -68,6 +68,7 @@
             {/each}
           </ul>
         {/if}
+        <p><a href="/admin/upozorenja">{t('Сва упозорења')} <Ikona ime="strelica" velicina={13} /></a></p>
 
         <h2 class="red"><Ikona ime="integritet" velicina={20} /> {t('Интегритет лога')}</h2>
         <p class="sitno">

@@ -26,6 +26,8 @@
   import AdminPocetna from './strane/admin/AdminPocetna.svelte';
   import AdminNalozi from './strane/admin/AdminNalozi.svelte';
   import AdminTela from './strane/admin/AdminTela.svelte';
+  import AdminUpozorenja from './strane/admin/AdminUpozorenja.svelte';
+  import AdminDokumenti from './strane/admin/AdminDokumenti.svelte';
   import Izvor from './strane/admin/Izvor.svelte';
 
   postaviPismo(podesavanja.pismo);
@@ -50,6 +52,8 @@
     ['/', AdminPocetna],
     ['/admin/nalozi', AdminNalozi],
     ['/admin/tela', AdminTela],
+    ['/admin/dokumenti', AdminDokumenti],
+    ['/admin/upozorenja', AdminUpozorenja],
     ['/admin/izvor', Izvor],
     ['/integritet', Integritet],
   ];

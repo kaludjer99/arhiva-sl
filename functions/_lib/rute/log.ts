@@ -1,7 +1,7 @@
 // Pretraga loga (admin: sve; korisnik: sopstvene akcije i istorija dokumenta) i sirovi lanac za proveru integriteta.
 import { Hono } from 'hono';
 import { normalizuj } from '../../../src/core/pismo';
-import { sve } from '../db';
+import { pocetakDana } from '../../../src/core/pomocno';
 import { mozeKorisnik, ucitaj } from '../katalog';
 import { prijavljen, samoAdmin } from '../sesija';
 import { Greska, type App } from '../tipovi';
@@ -11,6 +11,9 @@ for (const p of ['/log', '/log/*']) log.use(p, prijavljen);
 
 /** Akcije koje korisnik vidi u istoriji dokumenta (ne i ko ga je otvarao: to je u "ko je video"). */
 const ISTORIJA_DOKUMENTA = ['kacenje', 'potvrda_objave', 'nova_verzija', 'promena_statusa_odluke', 'promena_roka_cenzure', 'cenzura_istekla', 'povlacenje_dokumenta', 'prijava_neslaganja', 'neslaganje_reseno'];
+
+/** Filteri "od" i "do" su dani po Beogradu; oba dana su uključena. */
+const JE_DAN = /^\d{4}-\d{2}-\d{2}$/;
 
 log.get('/log', async (c) => {
   const ja = c.get('ja');
@@ -37,8 +40,8 @@ log.get('/log', async (c) => {
   }
   if (q.telo) { uslovi.push('l.telo_id = ?'); par.push(Number(q.telo)); }
   if (q.vrsta) { uslovi.push('l.akcija IN (SELECT value FROM json_each(?))'); par.push(JSON.stringify(q.vrsta.split(',').filter(Boolean))); }
-  if (q.od) { uslovi.push('l.vreme >= ?'); par.push(q.od); }
-  if (q.do) { uslovi.push('l.vreme < ?'); par.push(q.do); }
+  if (q.od) { uslovi.push('l.vreme >= ?'); par.push(JE_DAN.test(q.od) ? pocetakDana(q.od) : q.od); }
+  if (q.do) { uslovi.push('l.vreme < ?'); par.push(JE_DAN.test(q.do) ? pocetakDana(q.do, 1) : q.do); }
   if (q.q) for (const rec of normalizuj(q.q).split(/\s+/).filter(Boolean).slice(0, 6)) { uslovi.push('l.pretraga LIKE ?'); par.push(`%${rec}%`); }
 
   const gde = uslovi.length ? 'WHERE ' + uslovi.join(' AND ') : '';

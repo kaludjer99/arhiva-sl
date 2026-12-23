@@ -6,7 +6,8 @@ import { getCookie, setCookie } from 'hono/cookie';
 import { createMiddleware } from 'hono/factory';
 import { uHex } from '../../../src/core/lanac';
 import { jedan, meta, pre, sada, sve, MINUT } from '../db';
-import { upisiLog } from '../log';
+import { upisiLog, upisiLogove } from '../log';
+import { proveriNeuspesnePrijave, proveriZemlju } from '../upozorenja';
 import { napraviSesiju, opcijeKolacica, obrisiKolacicSesije, prijavljen } from '../sesija';
 import { DemoPosta, telo, zvonce } from '../obavestenja';
 import { Greska, type App, type Env } from '../tipovi';
@@ -95,10 +96,11 @@ demo.post('/prijava', imaProlaz, async (c) => {
   if (!k) throw new Greska(404, 'Nalog ne postoji.');
   const imePrezime = `${k.ime} ${k.prezime}`;
   if (!k.aktivan || k.zakljucan) {
-    await upisiLog(c.env.DB, m, {
+    const u = await proveriNeuspesnePrijave(c.env.DB, k);
+    await upisiLogove(c.env.DB, m, [{
       korisnik_id: k.id, akcija: 'prijava_neuspesna',
       podaci: { razlog: k.zakljucan ? 'zakljucan' : 'deaktiviran' }, pretraga: [imePrezime],
-    });
+    }, ...u.zapisi], u.naredbe);
     throw new Greska(403, k.zakljucan ? 'Nalog je zaključan. Otključati ga može samo admin.' : 'Nalog je deaktiviran.');
   }
   // Novi uređaj: ako se nikad nije prijavio sa ovog uređaja, javlja se zvoncem i mejlom (ne može da se isključi).
@@ -109,7 +111,7 @@ demo.post('/prijava', imaProlaz, async (c) => {
   const naredbe: D1PreparedStatement[] = [];
   if (!poznat?.n) {
     naredbe.push(
-      zvonce(c.env.DB, k.id, 'novi_uredjaj', `Prijava sa novog uređaja (${m.uredjaj}).`, '/uredjaji'),
+      zvonce(c.env.DB, k.id, 'novi_uredjaj', `Пријава са новог уређаја (${m.uredjaj}).`, '/profil'),
       new DemoPosta(c.env.DB).posalji({
         korisnikId: k.id, adresa: k.email, vrsta: 'novi_uredjaj',
         naslov: 'Arhiva-SL: prijava sa novog uređaja',
@@ -117,12 +119,16 @@ demo.post('/prijava', imaProlaz, async (c) => {
           `Neko se upravo prijavio na vaš nalog sa novog uređaja: ${m.uredjaj}, zemlja ${m.zemlja ?? 'nepoznata'}.`,
           '',
           'Ako ste to bili vi, ne morate ništa da radite.',
-          'Ako niste: [Ovo nisam ja] (link odmah zaključava nalog i odjavljuje sve uređaje).',
+          'Ako niste, dugme ispod odmah zaključava nalog i odjavljuje sve uređaje:',
+          '[Ovo nisam ja]',
         ]),
       }),
     );
   }
-  await upisiLog(c.env.DB, m, { korisnik_id: k.id, akcija: 'prijava', podaci: { novi_uredjaj: !poznat?.n }, pretraga: [imePrezime] }, naredbe);
+  const u = await proveriZemlju(c.env.DB, k, m.zemlja);
+  await upisiLogove(c.env.DB, m, [
+    { korisnik_id: k.id, akcija: 'prijava', podaci: { novi_uredjaj: !poznat?.n }, pretraga: [imePrezime] }, ...u.zapisi,
+  ], [...naredbe, ...u.naredbe]);
   return c.json({ ok: true, csrf, uloga: k.uloga });
 });
 

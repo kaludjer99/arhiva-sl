@@ -3,6 +3,7 @@
   import { api } from '../lib/api';
   import { sesija, jeAdmin } from '../lib/sesija.svelte';
   import { datumVreme } from '../lib/format';
+  import { idi } from '../lib/ruter.svelte';
   import Ikona from '../komponente/Ikona.svelte';
 
   let adresa = $state('');
@@ -20,6 +21,13 @@
   async function sazetak() {
     saljem = true;
     try { await api.post('/posta/sazetak'); izabrana = null; await ucitaj(); } finally { saljem = false; }
+  }
+
+  /** "Ovo nisam ja" iz mejla: isto što i "Zaključaj moj nalog" na profilu. */
+  let greska = $state('');
+  async function nisamJa() {
+    if (!confirm(t('Закључати налог и одјавити све уређаје? Откључати га може само админ.'))) return;
+    try { await api.post('/ja/zakljucaj'); sesija.ja = null; idi('/nalozi', true); } catch (g: any) { greska = g.message; }
   }
 
   const IKONA: Record<string, string> = { sazetak: 'log', ceka_potvrdu: 'sat', vraceno: 'nazad', neslaganje: 'zastava', novi_uredjaj: 'upozorenje', zakljucan: 'katanac', upozorenje: 'upozorenje' };
@@ -57,7 +65,7 @@
           </dl>
           <div class="telo-poruke">
             {#each t(izabrana.telo).split('\n') as red}
-              {#if red === '[Otvori Arhivu-SL]' || red === '[Отвори Архиву-СЛ]'}<p><a class="dugme glavno" href="/">{t('Отвори Архиву-СЛ')}</a></p>{:else}<p>{red || ' '}</p>{/if}
+              {#if red === '[Otvori Arhivu-SL]' || red === '[Отвори Архиву-СЛ]'}<p><a class="dugme glavno" href="/">{t('Отвори Архиву-СЛ')}</a></p>{:else if red === '[Ovo nisam ja]'}<p><button class="opasno" onclick={nisamJa}><Ikona ime="katanac" /> {t('Ово нисам ја')}</button></p>{#if greska}<p class="traka crvena">{greska}</p>{/if}{:else}<p>{red || ' '}</p>{/if}
             {/each}
           </div>
         {/if}

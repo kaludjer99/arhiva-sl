@@ -1,4 +1,5 @@
 // Četiri oka (potvrda drugog člana tela) i prijave neslaganja.
+// Razlozi, opisi i napomene se NE upisuju u log: log čita admin, a slobodan tekst može da otkrije naslov ili sadržaj.
 import { Hono } from 'hono';
 import { mozeDaPotvrdi, mozeDaPrijaviNeslaganje } from '../../../src/core/prava';
 import { sledeciBrojOdluke } from '../../../src/core/pomocno';
@@ -91,7 +92,7 @@ potvrde.post('/sednice/:id/vrati', async (c) => {
       telo: teloMejla([`Dokument koji ste okačili u telu ${uLatinicu(telo.naziv)} vraćen je na doradu. Razlog je naveden u Arhivi-SL.`, '', '[Otvori Arhivu-SL]']),
     }),
   ];
-  await upisiLogove(db, meta(c), [{ korisnik_id: ja.id, akcija: 'vracanje_na_doradu', telo_id: s.telo_id, podaci: { sednica: `${s.redni_broj}/${s.godina}`, razlog: razlogTekst.slice(0, 1000) }, pretraga: [`${ja.ime} ${ja.prezime}`, telo.oznaka] }], naredbe);
+  await upisiLogove(db, meta(c), [{ korisnik_id: ja.id, akcija: 'vracanje_na_doradu', telo_id: s.telo_id, podaci: { sednica: `${s.redni_broj}/${s.godina}` }, pretraga: [`${ja.ime} ${ja.prezime}`, telo.oznaka] }], naredbe);
   return c.json({ ok: true });
 });
 
@@ -142,7 +143,7 @@ potvrde.post('/neslaganja', async (c) => {
   ];
   await upisiLogove(db, meta(c), [{
     korisnik_id: ja.id, akcija: 'prijava_neslaganja', telo_id: o.telo_id, dokument_id: objekat === 'dokument' ? Number(objekat_id) : null, dokument_broj: o.broj,
-    podaci: { objekat, opis: tekst.slice(0, 300) }, pretraga: [`${ja.ime} ${ja.prezime}`, o.oznaka],
+    podaci: { objekat, broj: o.opisO }, pretraga: [`${ja.ime} ${ja.prezime}`, o.oznaka],
   }], naredbe);
   return c.json({ ok: true });
 });
@@ -159,7 +160,7 @@ potvrde.post('/neslaganja/:id/resi', async (c) => {
   const tekst = String(napomena ?? '').trim();
   if (tekst.length < 5) throw new Greska(400, 'Upišite kako je prijava rešena.');
   const link = n.objekat === 'sednica' ? `/sednica/${n.objekat_id}` : `/dokument/${n.objekat_id}`;
-  await upisiLogove(db, meta(c), [{ korisnik_id: ja.id, akcija: 'neslaganje_reseno', telo_id: o.telo_id, dokument_id: n.objekat === 'dokument' ? n.objekat_id : null, dokument_broj: o.broj, podaci: { napomena: tekst.slice(0, 300) }, pretraga: [`${ja.ime} ${ja.prezime}`] }], [
+  await upisiLogove(db, meta(c), [{ korisnik_id: ja.id, akcija: 'neslaganje_reseno', telo_id: o.telo_id, dokument_id: n.objekat === 'dokument' ? n.objekat_id : null, dokument_broj: o.broj, podaci: { objekat: n.objekat }, pretraga: [`${ja.ime} ${ja.prezime}`] }], [
     db.prepare(`UPDATE neslaganje SET status = 'resena', resio_id = ?, reseno = ?, napomena = ? WHERE id = ?`).bind(ja.id, sada(), tekst.slice(0, 2000), n.id),
     zvonce(db, n.korisnik_id, 'neslaganje', 'Ваша пријава неслагања је решена.', link),
   ]);

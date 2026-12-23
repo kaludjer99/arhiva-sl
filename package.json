@@ -9,6 +9,8 @@
     "dev": "vite build && wrangler pages dev --port 8788",
     "test": "vitest run",
     "check": "tsc --noEmit -p tsconfig.json",
+    "test:pravila": "vitest run src",
+    "test:api": "vitest run tests",
     "db:init": "node scripts/db-init.mjs",
     "seed": "tsx scripts/seed/index.ts",
     "deploy": "vite build && wrangler pages deploy"

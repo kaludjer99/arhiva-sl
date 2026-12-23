@@ -4,7 +4,9 @@
 import { Hono } from 'hono';
 import { jeKodPregleda, noviKodPregleda } from '../../../src/core/pomocno';
 import { jedan, meta, sada, sve } from '../db';
-import { upisiLog } from '../log';
+import { upisiLog, upisiLogove } from '../log';
+import { mozeDaPreuzme, mozeIzvorniFajl } from '../../../src/core/prava';
+import { proveriOtvaranja } from '../upozorenja';
 import { kljucStanja, mozeKorisnik, odgovorFajla, procitajFajl, ucitaj, vidljivo, type UcitanDokument } from '../katalog';
 import { prijavljen, samoKorisnik } from '../sesija';
 import { Greska, type App, type PrijavljenKorisnik } from '../tipovi';
@@ -17,6 +19,9 @@ interface RedPregleda {
   preuzimanje: number; izjasnjenje: string | null; dosegnuta_strana: number | null;
 }
 
+const smePreuzeti = (ja: PrijavljenKorisnik, u: UcitanDokument) =>
+  mozeDaPreuzme(ja, { dozvoljeno: !!u.d.dozvoli_preuzimanje, status: u.d.status, povucen: !!u.d.povucen });
+
 function opisPregleda(p: RedPregleda, u: UcitanDokument, ja: PrijavljenKorisnik, ranijeIzjasnjenje: string | null = null) {
   const v = u.verzije.find((x) => x.id === p.verzija_id)!;
   const cenzurisano = p.stanje !== 'original';
@@ -27,7 +32,7 @@ function opisPregleda(p: RedPregleda, u: UcitanDokument, ja: PrijavljenKorisnik,
     dokument: { id: u.d.id, broj: u.d.broj.startsWith('PRIVREMENI') ? null : u.d.broj, naslov: u.d.naslov, tip: u.d.tip },
     verzija: { broj: v.broj, ukupno: u.verzije.length, broj_strana: v.broj_strana },
     stanje: cenzurisano ? 'cenzurisano' : v.cenzurisana && ja.id === u.d.okacio_id && u.opis.otkriveno !== 'potpuno' ? 'original_kacilac' : 'original',
-    dozvoli_preuzimanje: !!u.d.dozvoli_preuzimanje && u.d.status === 'objavljena' && !u.d.povucen,
+    dozvoli_preuzimanje: smePreuzeti(ja, u),
     zahteva_potvrdu: !!u.d.zahteva_potvrdu_citanja && u.d.status === 'objavljena',
     // Ko se već izjasnio o ovoj verziji, ne mora ponovo (nova verzija traži novo izjašnjenje).
     izjasnjenje: p.izjasnjenje ?? ranijeIzjasnjenje,
@@ -70,12 +75,14 @@ pregled.post('/dokumenti/:id/pregled', async (c) => {
   const kod = noviKodPregleda();
   const t = sada();
   const st = v.vrsta === 'original' ? (u.poslednja.cenzurisana && ja.id === u.d.okacio_id && u.opis.otkriveno !== 'potpuno' ? 'original_kacilac' : 'original') : 'cenzurisano';
-  await upisiLog(db, m, {
+  const upozorenje = await proveriOtvaranja(db, ja);
+  await upisiLogove(db, m, [{
     korisnik_id: ja.id, akcija: 'otvaranje', telo_id: u.d.telo_id, dokument_id: u.d.id, dokument_broj: u.d.broj, verzija: u.poslednja.broj,
     podaci: { kod, stanje: st }, pretraga: [`${ja.ime} ${ja.prezime}`, kod],
-  }, [
+  }, ...upozorenje.zapisi], [
     db.prepare(`INSERT INTO pregled (kod, dokument_id, verzija_id, korisnik_id, vreme, stanje, ip, zemlja, uredjaj) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .bind(kod, u.d.id, u.poslednja.id, ja.id, t, stanje, m.ip, m.zemlja, m.uredjaj),
+    ...upozorenje.naredbe,
   ]);
   const p = await jedan<RedPregleda>(db, 'SELECT * FROM pregled WHERE kod = ?', kod);
   return c.json(opisPregleda(p!, u, ja, await ranijeIzjasnjenje(db, ja.id, u.poslednja.id)));
@@ -132,7 +139,7 @@ pregled.post('/pregledi/:kod/preuzimanje', async (c) => {
   const db = c.env.DB;
   const p = await mojPregled(db, ja, c.req.param('kod'));
   const u = await dokumentZa(db, ja, p.dokument_id);
-  if (!u.d.dozvoli_preuzimanje || u.d.povucen || u.d.status !== 'objavljena') throw new Greska(403, 'Preuzimanje ovog dokumenta nije dozvoljeno.');
+  if (!smePreuzeti(ja, u)) throw new Greska(403, 'Preuzimanje ovog dokumenta nije dozvoljeno.');
   const { sha256 } = await c.req.json<{ sha256: string }>();
   if (!/^[0-9a-f]{64}$/.test(String(sha256))) throw new Greska(400, 'Neispravan otisak.');
   const v = u.verzije.find((x) => x.id === p.verzija_id)!;
@@ -148,7 +155,7 @@ pregled.get('/dokumenti/:id/izvorni', async (c) => {
   const ja = c.get('ja');
   const db = c.env.DB;
   const u = await dokumentZa(db, ja, Number(c.req.param('id')));
-  if (ja.id !== u.d.okacio_id || !u.poslednja.izvorni_fajl_id) throw new Greska(403, 'Izvorni fajl preuzima samo osoba koja je okačila dokument.');
+  if (!mozeIzvorniFajl(ja, u.d.okacio_id) || !u.poslednja.izvorni_fajl_id) throw new Greska(403, 'Izvorni fajl preuzima samo osoba koja je okačila dokument.');
   const f = await procitajFajl(db, u.poslednja.izvorni_fajl_id);
   if (!f) throw new Greska(404, 'Fajl ne postoji.');
   await upisiLog(db, meta(c), {

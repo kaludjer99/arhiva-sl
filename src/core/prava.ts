@@ -93,9 +93,9 @@ export function mozeIzvorniFajl(a: Akter, okacioId: number): boolean {
   return mozeDaRadi(a) && a.uloga === 'korisnik' && a.id === okacioId;
 }
 
-/** Preuzimanje PDF-a sa žigom: ako je dozvoljeno, ili kačiocu. */
-export function mozeDaPreuzme(a: Akter, dozvoljeno: boolean, okacioId: number): boolean {
-  return mozeDaRadi(a) && a.uloga === 'korisnik' && (dozvoljeno || a.id === okacioId);
+/** Preuzimanje PDF-a sa žigom: samo ako je kačilac to dozvolio (važi i za njega), i samo dok je dokument objavljen i nije povučen. */
+export function mozeDaPreuzme(a: Akter, d: { dozvoljeno: boolean; status: StatusObjave; povucen: boolean }): boolean {
+  return mozeDaRadi(a) && a.uloga === 'korisnik' && d.dozvoljeno && d.status === 'objavljena' && !d.povucen;
 }
 
 /** Prijava neslaganja: bilo koji korisnik koji vidi objekat. */
