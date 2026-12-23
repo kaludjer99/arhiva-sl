@@ -47,6 +47,7 @@
     filter: '<path d="M22 3H2l8 9.5V19l4 2v-8.5z"/>',
     adresar: '<path d="M6 2h13a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><circle cx="12" cy="10" r="2.5"/><path d="M8 17a4 4 0 0 1 8 0M2 8h3M2 16h3"/>',
     telefon: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+    dole: '<path d="m6 9 6 6 6-6"/>',
     sifra: '<path d="M4 17h16M4 12h16M4 7h7"/>',
   } as const;
   export type ImeIkone = keyof typeof IKONE;

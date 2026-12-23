@@ -51,7 +51,7 @@ CREATE UNIQUE INDEX clanstvo_jedno_telo ON clanstvo(korisnik_id) WHERE do IS NUL
 
 -- Adresar: ko obavlja koju funkciju i kako se do njega dolazi.
 -- odeljak 'telo' sa korisnik_id: član sa nalogom; ime, mejl i članstvo se čitaju iz korisnik i clanstvo, a funkcija važi samo u telu telo_id.
--- Svi ostali redovi su ljudi bez naloga, pa nose ime i mejl. jedinica: opština, programska grupa, tim, plenum ili univerzitet. Posetioci ovo ne menjaju, pa tabela ne ulazi u demo reset.
+-- Svi ostali redovi su ljudi bez naloga, pa nose ime i mejl. jedinica: opština, programska grupa, tim, plenum ili univerzitet. Uređuje samo admin. Red se ne briše: uklonjen dobija vreme uklanjanja i više se ne prikazuje.
 CREATE TABLE kontakt (
   id INTEGER PRIMARY KEY,
   odeljak TEXT NOT NULL CHECK (odeljak IN ('telo', 'okrug', 'opstina', 'programska_grupa', 'tim', 'centar')),
@@ -64,8 +64,9 @@ CREATE TABLE kontakt (
   prezime TEXT,
   email TEXT,
   telefon TEXT NOT NULL,
+  uklonjen TEXT,
   CHECK ((odeljak = 'telo') = (telo_id IS NOT NULL)),
-  CHECK (korisnik_id IS NULL OR odeljak = 'telo'),
+  CHECK (korisnik_id IS NULL OR (odeljak = 'telo' AND uklonjen IS NULL)),
   CHECK (korisnik_id IS NOT NULL OR (ime IS NOT NULL AND prezime IS NOT NULL AND email IS NOT NULL))
 );
 

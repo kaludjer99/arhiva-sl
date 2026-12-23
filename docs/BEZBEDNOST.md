@@ -15,7 +15,7 @@ Pravila su u `src/core/prava.ts`, a proverava ih server na svakoj ruti.
 | Naziv sakrivenog dela | da | ne | ne | ne |
 | Kome je izdat primerak | ne | ne | ne | da, uz upis u log |
 
-Adresar (ime, funkcija, telefon i mejl trenutnih članova svih tela, koordinatora i ostalih) vide svi prijavljeni. Istoriju članstva i dalje vide samo članovi tog tela i admin.
+Adresar (ime, funkcija, telefon i mejl trenutnih članova tela, koordinatora i ostalih) vide svi prijavljeni, a uređuje ga samo admin. Istoriju članstva i dalje vide samo članovi tog tela i admin.
 
 Metapodaci su: telo, broj, tip, interni ID, datumi, ko je okačio i potvrdio, stanje.
 

@@ -20,7 +20,7 @@ U kodu je svako takvo mesto označeno sa `PROTOTIP:`. Pravo rešenje opisuje [PR
 | Provera lanca | radi je pregledač admina na zahtev | prekid lanca se vidi na strani "Integritet", ali sam ne pravi upozorenje |
 | Upis u log | nije serijalizovan | od dva istovremena upisa jedan može da vrati grešku |
 | Zemlja | iz `CF-IPCountry`; lokalno uvek RS | iza VPN-a je zemlja VPN-a |
-| Adresar | ljudi, telefoni i mejlovi su izmišljeni; nazivi programskih grupa i plenuma su primeri; tela su dopunjena ljudima bez naloga | kontakti se ne unose i ne menjaju; samo se članovi tela prate stvarno |
+| Adresar | ljudi, telefoni i mejlovi su izmišljeni; nazivi programskih grupa i plenuma su primeri; tela su dopunjena ljudima bez naloga | članstvo i uređivanje kod admina rade stvarno; broj telefona je isti kod svih |
 | Podaci | noćni reset i dugme kod admina vraćaju početno stanje | reset je jedino mesto koje briše podatke |
 
 ## Zahtevi koji još nisu urađeni

@@ -681,10 +681,14 @@ function ostalo() {
 function dopunaAdresara(): string {
   const tabela = readFileSync('db/schema.sql', 'utf8').replace(/\r\n/g, '\n').match(/CREATE TABLE kontakt \([\s\S]*?\n\);/)![0];
   return [
-    '-- Pravi ga scripts/seed (ne menjati ručno). Dopuna postojeće baze bez brisanja podataka; može da se pokrene više puta.',
+    '-- Pravi ga scripts/seed (ne menjati ručno). Pravi samo adresar i njegovu kopiju za demo reset; ostale tabele ne dira.',
+    '-- Adresar vraća na početno stanje (izmene admina nestaju), pa sme da se pokrene više puta.',
     '-- npx wrangler d1 execute arhiva-sl --remote --file=db/dopuna-adresar.sql',
-    tabela.replace('CREATE TABLE', 'CREATE TABLE IF NOT EXISTS'),
-    ...insertovi('kontakt', T.kontakt).map((s) => s.replace('INSERT INTO', 'INSERT OR IGNORE INTO')),
+    'DROP TABLE IF EXISTS kontakt;',
+    tabela,
+    ...insertovi('kontakt', T.kontakt),
+    'DROP TABLE IF EXISTS seed_kontakt;',
+    'CREATE TABLE seed_kontakt AS SELECT * FROM kontakt;',
   ].join('\n') + '\n';
 }
 

@@ -53,7 +53,7 @@
     </a>
     <nav class:otvoren={meni} aria-label={t('Главни мени')}>
       {#each stavke as [href, naziv, ikona] (href)}
-        <a {href} class:aktivna={aktivna(href)} title={t(naziv)} onclick={() => (meni = false)}>
+        <a {href} class:aktivna={aktivna(href)} onclick={() => (meni = false)}>
           <Ikona ime={ikona} velicina={17} />
           <span class="natpis">{t(naziv)}</span>
         </a>
@@ -122,24 +122,18 @@
   .demo { background: #263347; color: #aab3c2; font-size: 0.78rem; text-align: center; padding: 0.28rem 1rem; display: flex; justify-content: center; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
   header.admin .demo { background: #2e2a1f; color: #d8c79e; }
 
-  /* Admin ima jedanaest stavki: naziv se vidi samo kod aktivne, ostale su ikonice sa opisom. */
+  /* Meni su ikonice: naziv stoji uz izabranu, a kod ostalih se pojavi ispod ikonice (mišem ili tastaturom), da se meni ne pomera. */
   @media (min-width: 761px) {
-    header.admin nav a:not(.aktivna) .natpis { display: none; }
-    header.admin nav a:not(.aktivna) { padding: 0.5rem 0.6rem; }
-  }
-  /* Korisnik: prvo se sklanja ime uz avatar, pa natpisi, da se meni i desna strana ne preklope. */
-  @media (max-width: 1320px) { header:not(.admin) .ime { display: none; } header:not(.admin) .ja { padding: 0.25rem; } }
-  @media (min-width: 761px) and (max-width: 1150px) {
-    nav a:not(.aktivna) .natpis { display: none; }
-    nav a:not(.aktivna) { padding: 0.5rem 0.6rem; }
+    nav a { position: relative; padding: 0.55rem 0.7rem; }
+    nav a:not(.aktivna) .natpis { position: absolute; top: calc(100% + 7px); left: 50%; transform: translateX(-50%); z-index: 30; padding: 0.3rem 0.65rem; border-radius: var(--r); background: var(--osnova-2); color: #fff; font-size: 0.85rem; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.12s; }
+    nav a:not(.aktivna):is(:hover, :focus-visible) .natpis { opacity: 1; }
   }
   @media (max-width: 1100px) { .ime { display: none; } .ja { padding: 0.25rem; } }
   @media (max-width: 760px) {
     .unutra { flex-wrap: wrap; gap: 0.5rem; padding: 0.4rem 0.9rem; }
     nav { display: none; order: 10; width: 100%; flex-direction: column; padding-bottom: 0.5rem; }
     nav.otvoren { display: flex; }
-    nav a, header.admin nav a { padding: 0.6rem 0.7rem; }
-    nav .natpis, header.admin nav .natpis { display: inline; }
+    nav a { padding: 0.6rem 0.7rem; }
     nav a.aktivna { box-shadow: inset 3px 0 0 #c9a85a; border-radius: 0; }
     .hamburger { display: inline-grid; }
     .ja, .admin-napomena, .odjava { display: none; }

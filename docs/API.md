@@ -29,7 +29,7 @@ Svaka izmena traži zaglavlje `X-Arhiva: 1`, a posle prijave i `X-CSRF` (token i
 | `POST /obavestenja/procitano` | `{id?}`; bez `id` označava sve |
 | `GET /posta` | "Moja pošta (demo)" |
 | `GET /tela`, `GET /tela/:id` | tela; članove vide članovi tog tela i admin |
-| `GET /adresar` | `{tela: [{id, naziv, oznaka, clanovi}], kontakti}`; svako ima `funkcija, jedinica, ime, prezime, email, telefon`, a kontakt i `odeljak` (`okrug`, `opstina`, `programska_grupa`, `tim`, `centar`) i `okrug` |
+| `GET /adresar` | `{tela: [{id, naziv, oznaka, clanovi}], kontakti}`; svako ima `id, korisnik_id, funkcija, jedinica, ime, prezime, email, telefon`, a kontakt i `odeljak` (`okrug`, `opstina`, `programska_grupa`, `tim`, `centar`) i `okrug` |
 | `POST /provera` | `{kod?, sha256?}` → ishod `verna`, `izmenjena`, `ne_postoji` ili `kod` |
 | `GET /log` | filteri `osoba, telo, dokument, zemlja, vrsta, od, do, q, sort, strana, limit`; korisnik dobija svoje radnje ili istoriju dokumenta |
 
@@ -71,6 +71,10 @@ Nijedan odgovor ne sadrži naslov, opis, tekst ni fajl dokumenta.
 | `GET /admin/pregled` | brojevi, upozorenja, poslednje iz loga |
 | `GET /admin/nalozi` | nalozi |
 | `POST /admin/nalozi` | `{ime, prezime, email, uloga: "korisnik" \| "admin", telo_id?}` → `{id}`; admin ne može biti član tela |
+| `POST /admin/adresar` | `{odeljak, telo_id?, okrug?, jedinica?, funkcija, ime, prezime, email, telefon}` → `{id}` |
+| `POST /admin/adresar/:id` | ista polja, bez `odeljak`, `telo_id` i `okrug`; samo kontakt bez naloga |
+| `POST /admin/adresar/:id/ukloni`, `/vrati` | kontakt bez naloga; red ostaje u bazi |
+| `POST /admin/adresar/clan/:korisnik_id` | `{funkcija, jedinica?, telefon}` za člana sa nalogom, u telu u kome je sada |
 | `POST /admin/nalozi/:id/zakljucaj` | `{razlog}` |
 | `POST /admin/nalozi/:id/otkljucaj`, `/deaktiviraj` | |
 | `GET /admin/tela` | tela sa članovima i istorijom |

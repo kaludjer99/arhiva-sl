@@ -3,6 +3,7 @@
 // Demo nema naloge za sve članove, pa se tela dopunjuju ljudima bez naloga do propisanog broja.
 // Nazivi programskih grupa, plenuma i raspored ljudi su primeri.
 import { normalizuj } from '../../src/core/pismo';
+import { TELA_VAN_ADRESARA } from '../../src/core/adresar';
 import { KORISNICI, TELA } from './podaci';
 
 export interface KontaktDef {
@@ -91,9 +92,7 @@ const NALOZI_SEK: Record<number, number> = { 0: 3, 1: 11, 5: 16, 8: 26 };
 const SEKRETARIJAT: Mesto[] = UNIVERZITETI.map((u, i) =>
   clan(i === 0 ? 'Члан, веза са Извршним одбором' : `Члан задужен за групу „${PROGRAMSKE_GRUPE[i - 1]}“`, NALOZI_SEK[i], u));
 
-const PROGRAMSKA: Mesto[] = [clan('Секретар групе', 22), ...[4, 9, 10, 14, 15, 24].map((n) => clan('Члан', n))];
-
-const CLANOVI: Record<string, Mesto[]> = { IOP: PROSIRENI, IOS: STALNI, NO: NADZORNI, PG: PROGRAMSKA, SEK: SEKRETARIJAT };
+const CLANOVI: Record<string, Mesto[]> = { IOP: PROSIRENI, IOS: STALNI, NO: NADZORNI, SEK: SEKRETARIJAT };
 
 const IMENA = [
   'Марија', 'Владимир', 'Јасмина', 'Дејан', 'Снежана', 'Горан', 'Биљана', 'Иван', 'Наташа', 'Саша', 'Драгана', 'Зоран', 'Весна',
@@ -104,26 +103,28 @@ const PREZIMENA = [
   'Љубојевић', 'Матић', 'Недељковић', 'Његић', 'Остојић', 'Радић', 'Спасић', 'Трифуновић', 'Ћосић', 'Урошевић', 'Филипов', 'Хаџић', 'Цвејић', 'Чолић', 'Шарић', 'Видић', 'Мијатовић', 'Симоновић',
 ];
 
+/** Namerno nepostojeći broj, isti kod svih. */
+export const TELEFON = '+381 60 000 0000';
+
 export function napraviKontakte(): KontaktDef[] {
   const izlaz: KontaktDef[] = [];
   let osoba = 0;
-  // 060 000 xxxx: namerno nepostojeći brojevi.
-  const telefon = (n: number) => `+381 60 000 ${String(1000 + n)}`;
   const nov = (odeljak: KontaktDef['odeljak'], funkcija: string, jedinica: string | null, okrug: string | null, telo_id: number | null = null) => {
     // 29 imena i 31 prezime su uzajamno prosti, pa se isti par ne ponavlja u prvih 899 osoba.
     const ime = IMENA[osoba % IMENA.length];
     const prezime = PREZIMENA[osoba % PREZIMENA.length];
     osoba++;
     const id = izlaz.length + 1;
-    izlaz.push({ id, odeljak, telo_id, korisnik_id: null, funkcija, jedinica, okrug, ime, prezime, email: normalizuj(`${ime}.${prezime}`) + '@arhiva-sl.test', telefon: telefon(id) });
+    izlaz.push({ id, odeljak, telo_id, korisnik_id: null, funkcija, jedinica, okrug, ime, prezime, email: normalizuj(`${ime}.${prezime}`) + '@arhiva-sl.test', telefon: TELEFON });
   };
   for (const t of TELA) {
+    if (TELA_VAN_ADRESARA.includes(t.oznaka)) continue;
     for (const m of CLANOVI[t.oznaka]) {
       if (!m.nalog) { nov('telo', m.funkcija, m.jedinica ?? null, null, t.id); continue; }
       const k = KORISNICI.find((x) => x.id === m.nalog);
       if (!k?.tela.some((c) => c.oznaka === t.oznaka && !c.do)) throw new Error(`Korisnik ${m.nalog} nije član tela ${t.oznaka}.`);
       const id = izlaz.length + 1;
-      izlaz.push({ id, odeljak: 'telo', telo_id: t.id, korisnik_id: k.id, funkcija: m.funkcija, jedinica: m.jedinica ?? null, okrug: null, ime: null, prezime: null, email: null, telefon: telefon(id) });
+      izlaz.push({ id, odeljak: 'telo', telo_id: t.id, korisnik_id: k.id, funkcija: m.funkcija, jedinica: m.jedinica ?? null, okrug: null, ime: null, prezime: null, email: null, telefon: TELEFON });
     }
   }
   for (const g of PROGRAMSKE_GRUPE) nov('programska_grupa', 'Секретар програмске групе', g, null);

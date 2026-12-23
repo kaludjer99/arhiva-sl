@@ -1,7 +1,9 @@
 // Provera unosa za nov nalog i novo telo. Vraća sređene podatke ili poruku o grešci.
 export type Ishod<T> = { podaci: T; greska?: undefined } | { greska: string; podaci?: undefined };
 
-const tekst = (v: unknown) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '');
+export const tekst = (v: unknown) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '');
+
+export const ispravanMejl = (email: string) => email.length <= 120 && /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;.]+$/.test(email);
 
 export interface NovNalog { ime: string; prezime: string; email: string; uloga: 'korisnik' | 'admin'; teloId: number | null }
 
@@ -11,7 +13,7 @@ export function proveriNalog(u: Record<string, unknown>): Ishod<NovNalog> {
   const email = tekst(u.email).toLowerCase();
   if (!ime || !prezime) return { greska: 'Upišite ime i prezime.' };
   if (ime.length > 60 || prezime.length > 60) return { greska: 'Ime i prezime mogu imati najviše po 60 znakova.' };
-  if (email.length > 120 || !/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;.]+$/.test(email)) return { greska: 'Neispravna mejl adresa.' };
+  if (!ispravanMejl(email)) return { greska: 'Neispravna mejl adresa.' };
   if (u.uloga !== 'korisnik' && u.uloga !== 'admin') return { greska: 'Izaberite ulogu.' };
   const teloId = u.telo_id ? Number(u.telo_id) : null;
   if (teloId !== null && !Number.isInteger(teloId)) return { greska: 'Neispravno telo.' };
