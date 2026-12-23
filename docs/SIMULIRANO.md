@@ -24,4 +24,5 @@ U kodu je svako takvo mesto označeno sa `PROTOTIP:`. Pravo rešenje opisuje [PR
 
 ## Zahtevi koji još nisu urađeni
 
-- Prijava neslaganja se rešava napomenom; ispravka kao nova verzija zapisa ne postoji.
+- Ispravka zapisa menja vrednosti postojećih stavki; tačka, glasanje ili glasač se ne mogu dodati ni ukloniti.
+- Prijava neslaganja na dokumentu rešava se napomenom; ispravka zapisa zatvara samo prijave na sednici.

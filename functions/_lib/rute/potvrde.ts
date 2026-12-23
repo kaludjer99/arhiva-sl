@@ -1,7 +1,8 @@
 // Četiri oka (potvrda drugog člana tela) i prijave neslaganja.
 // Razlozi, opisi i napomene se NE upisuju u log: log čita admin, a slobodan tekst može da otkrije naslov ili sadržaj.
 import { Hono } from 'hono';
-import { mozeDaPotvrdi, mozeDaPrijaviNeslaganje } from '../../../src/core/prava';
+import { primeniIspravku, razlike } from '../../../src/core/ispravka';
+import { mozeDaIspravi, mozeDaPotvrdi, mozeDaPrijaviNeslaganje } from '../../../src/core/prava';
 import { sledeciBrojOdluke } from '../../../src/core/pomocno';
 import { uLatinicu } from '../../../src/core/pismo';
 import { jedan, meta, sada, sve } from '../db';
@@ -9,6 +10,7 @@ import { upisiLogove, type NoviZapis } from '../log';
 import { DemoPosta, telo as teloMejla, zvonce } from '../obavestenja';
 import { prijavljen, samoKorisnik } from '../sesija';
 import { Greska, type App } from '../tipovi';
+import { naredbeIzmene, procitajZapis } from '../zapis';
 
 export const potvrde = new Hono<App>();
 for (const p of ['/sednice/*', '/neslaganja', '/neslaganja/*']) potvrde.use(p, prijavljen, samoKorisnik);
@@ -114,6 +116,64 @@ potvrde.post('/sednice/:id/posalji-ponovo', async (c) => {
   ];
   await upisiLogove(db, meta(c), [{ korisnik_id: ja.id, akcija: 'ponovno_slanje', telo_id: s.telo_id, podaci: { sednica: `${s.redni_broj}/${s.godina}` }, pretraga: [`${ja.ime} ${ja.prezime}`, telo.oznaka] }], naredbe);
   return c.json({ ok: true });
+});
+
+// ---------------------------------------------------------------- ispravka zapisa
+/** Nova verzija ručno unetih podataka. Važi odmah; prethodne verzije ostaju. Fajlovi dokumenata se ne diraju. */
+potvrde.post('/sednice/:id/ispravi', async (c) => {
+  const ja = c.get('ja');
+  const db = c.env.DB;
+  const sid = Number(c.req.param('id'));
+  const u = await c.req.json<{ verzija?: unknown; razlog?: unknown; zapis?: unknown; neslaganja?: unknown }>();
+  const s = await jedan<RedSednice & { okaceno: string }>(db, 'SELECT id, telo_id, godina, redni_broj, status, okacio_id, potvrdio_id, okaceno FROM sednica WHERE id = ?', sid);
+  if (!s) throw new Greska(404, 'Sednica ne postoji.');
+  if (s.okacio_id !== ja.id) throw new Greska(403, 'Zapis ispravlja samo osoba koja je okačila sednicu.');
+  if (!mozeDaIspravi(ja, { teloId: s.telo_id, status: s.status, okacioId: s.okacio_id })) throw new Greska(400, 'Ispravlja se samo zapis objavljene sednice.');
+  const razlog = typeof u.razlog === 'string' ? u.razlog.trim() : '';
+  if (razlog.length < 10 || razlog.length > 500) throw new Greska(400, 'Razlog mora imati od 10 do 500 znakova.');
+  const tekuca = (await jedan<{ broj: number | null }>(db, 'SELECT MAX(broj) AS broj FROM sednica_verzija WHERE sednica_id = ?', sid))?.broj ?? null;
+  if (u.verzija !== (tekuca ?? 1)) throw new Greska(409, 'Zapis je u međuvremenu ispravljen. Osvežite stranu i pokušajte ponovo.');
+
+  const t = sada();
+  const stari = await procitajZapis(db, sid);
+  const { novi, greska } = primeniIspravku(stari, u.zapis, s.godina, t);
+  if (!novi) throw new Greska(400, greska);
+  const izmene = razlike(stari, novi);
+  if (!izmene.length) throw new Greska(400, 'Ništa nije promenjeno.');
+
+  const ids = u.neslaganja ?? [];
+  if (!Array.isArray(ids) || !ids.every((x) => Number.isInteger(x))) throw new Greska(400, 'Neispravan spisak prijava.');
+  const otvorene = await sve<{ id: number; korisnik_id: number }>(db, `SELECT id, korisnik_id FROM neslaganje WHERE objekat = 'sednica' AND objekat_id = ? AND status = 'otvorena'`, sid);
+  const resene = otvorene.filter((n) => ids.includes(n.id));
+  if (resene.length !== new Set(ids).size) throw new Greska(400, 'Prijava ne postoji ili je već rešena.');
+
+  const broj = (tekuca ?? 1) + 1;
+  const link = `/sednica/${sid}`;
+  const telo = (await jedan<{ naziv: string; oznaka: string }>(db, 'SELECT naziv, oznaka FROM telo WHERE id = ?', s.telo_id))!;
+  const verzija = (br: number, raz: string | null, vreme: string, ko: number, zapis: unknown) =>
+    db.prepare('INSERT INTO sednica_verzija (sednica_id, broj, razlog, vreme, korisnik_id, zapis) VALUES (?, ?, ?, ?, ?, ?)').bind(sid, br, raz, vreme, ko, JSON.stringify(zapis));
+  const prijavili = [...new Set(resene.map((n) => n.korisnik_id))].filter((x) => x !== ja.id);
+  const sednica = `${s.redni_broj}/${s.godina}`;
+  const pretraga = [`${ja.ime} ${ja.prezime}`, telo.oznaka];
+  // UNIQUE (sednica_id, broj) obara ceo upis ako su dve ispravke stigle istovremeno.
+  await upisiLogove(db, meta(c), [
+    { korisnik_id: ja.id, akcija: 'ispravka_zapisa', telo_id: s.telo_id, verzija: broj, podaci: { sednica, izmenjenih_podataka: izmene.length }, pretraga },
+    ...resene.map(() => ({ korisnik_id: ja.id, akcija: 'neslaganje_reseno', telo_id: s.telo_id, podaci: { objekat: 'sednica', broj: sednica }, pretraga })),
+  ], [
+    ...(tekuca === null ? [verzija(1, null, s.okaceno, s.okacio_id, stari)] : []),
+    verzija(broj, razlog, t, ja.id, novi),
+    ...naredbeIzmene(db, sid, stari, novi),
+    ...resene.map((n) => db.prepare(`UPDATE neslaganje SET status = 'resena', resio_id = ?, reseno = ?, napomena = ? WHERE id = ?`).bind(ja.id, t, `Запис је исправљен, верзија ${broj}.`, n.id)),
+    ...prijavili.map((k) => zvonce(db, k, 'neslaganje', `Ваша пријава неслагања је решена: исправљен је запис седнице ${telo.naziv}, ${sednica}.`, link)),
+    // Potvrđivač, članovi, pratioci i svi koji su sednicu otvarali; svako dobija jedno obaveštenje.
+    db.prepare(`INSERT INTO obavestenje (korisnik_id, vrsta, tekst, link, vreme)
+      SELECT id, 'ispravka', ?1, ?2, ?3 FROM korisnik WHERE uloga = 'korisnik' AND aktivan = 1 AND id <> ?4 AND id NOT IN (SELECT value FROM json_each(?5)) AND (id = ?6 OR id IN (
+        SELECT korisnik_id FROM clanstvo WHERE telo_id = ?7 AND do IS NULL
+        UNION SELECT korisnik_id FROM pracenje WHERE telo_id = ?7 AND prati = 1
+        UNION SELECT korisnik_id FROM fid_videno WHERE kljuc = ?8))`)
+      .bind(`Исправљен је запис седнице: ${telo.naziv}, ${sednica} (верзија ${broj}).`, link, t, ja.id, JSON.stringify(prijavili), s.potvrdio_id ?? -1, s.telo_id, `sednica:${sid}`),
+  ]);
+  return c.json({ ok: true, verzija: broj });
 });
 
 // ---------------------------------------------------------------- neslaganja

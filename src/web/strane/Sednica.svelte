@@ -7,11 +7,15 @@
   import Slicica from '../komponente/Slicica.svelte';
   import Verodostojan from '../komponente/Verodostojan.svelte';
   import Neslaganja from '../komponente/Neslaganja.svelte';
+  import IspravkaZapisa from '../komponente/IspravkaZapisa.svelte';
+  import VerzijeZapisa from '../komponente/VerzijeZapisa.svelte';
+  import { sesija } from '../lib/sesija.svelte';
   import PotvrdaObjave from '../komponente/PotvrdaObjave.svelte';
 
   let { id }: { id: string } = $props();
   let p = $state<any>(null);
   let greska = $state('');
+  let ispravljam = $state(false);
 
   function ucitaj() {
     api.get<any>(`/sednice/${id}`).then((r) => (p = r)).catch((g) => (greska = g.message));
@@ -19,6 +23,7 @@
   ucitaj();
 
   const s = $derived(p?.sednica);
+  const ja = $derived(sesija.ja?.korisnik.id);
   const procenat = (n: number, uk: number) => (uk ? Math.round((n / uk) * 100) : 0);
 </script>
 
@@ -36,6 +41,15 @@
       <Verodostojan okaceno={s.okaceno} potvrdio={s.potvrdio?.ime} />
     {/if}
 
+    {#if p.verzije.length > 1}
+      {@const v = p.verzije[0]}
+      <p class="traka zuta"><Ikona ime="olovka" velicina={14} /> <strong>{t('Запис је исправљен')} {datum(v.vreme)} (v{v.broj}).</strong> {t('Исправио/ла')}: {v.korisnik}. {t('Други члан је потврдио првобитни унос, не и исправку.')} <button class="veza" onclick={() => document.getElementById('verzije')?.scrollIntoView({ behavior: 'smooth' })}>{t('Шта је промењено')}</button></p>
+    {/if}
+    {#if ispravljam && p.ispravka.moze}
+      <IspravkaZapisa sednicaId={s.id} zapis={p.ispravka.zapis} verzija={p.ispravka.verzija} prijave={p.neslaganja.filter((n: any) => n.status === 'otvorena')}
+        onsacuvano={() => { ispravljam = false; ucitaj(); window.scrollTo(0, 0); }} onodustani={() => (ispravljam = false)} />
+    {/if}
+
     <dl class="podaci kartica">
       <div><dt><Ikona ime="kalendar" velicina={13} /> {t('Датум и време')}</dt><dd>{datumVreme(s.datum)}</dd></div>
       <div><dt><Ikona ime="mesto" velicina={13} /> {t('Место')}</dt><dd>{s.mesto}</dd></div>
@@ -44,7 +58,7 @@
       <div><dt><Ikona ime="olovka" velicina={13} /> {t('Записничар/ка')}</dt><dd>{s.zapisnicar}</dd></div>
       <div><dt><Ikona ime="dokument" velicina={13} /> {t('Окачио/ла')}</dt><dd>{s.okacio.ime}, {datum(s.okaceno)}</dd></div>
       {#if s.potvrdio}<div><dt><Ikona ime="stit_provera" velicina={13} /> {t('Потврдио/ла')}</dt><dd>{s.potvrdio.ime}, {datum(s.potvrdjeno)}</dd></div>{/if}
-      <div class="ceo"><UnetoRucno /></div>
+      <div class="ceo red"><UnetoRucno />{#if p.ispravka.moze && !ispravljam}<span class="razmak"></span><button class="tiho" onclick={() => { ispravljam = true; window.scrollTo(0, 0); }}><Ikona ime="olovka" velicina={14} /> {t('Исправи запис')}</button>{/if}</div>
     </dl>
 
     <h2 class="red"><Ikona ime="dokument" velicina={20} /> {t('Документи')}</h2>
@@ -118,14 +132,17 @@
       {/each}
     </ol>
 
+    {#if p.verzije.length > 1}<div id="verzije"><VerzijeZapisa verzije={p.verzije} /></div>{/if}
+
     {#if s.status === 'objavljena'}
-      <Neslaganja objekat="sednica" objekatId={s.id} lista={p.neslaganja} onpromena={ucitaj} />
+      <Neslaganja objekat="sednica" objekatId={s.id} lista={p.neslaganja} mogu_resiti={ja === s.okacio.id || ja === s.potvrdio?.id} onpromena={ucitaj} />
     {/if}
   {/if}
 </div>
 
 <style>
   h2 { margin-top: 2rem; }
+  .veza { border: none; background: none; padding: 0; color: inherit; text-decoration: underline; }
   .podaci { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 0.9rem 1.5rem; margin: 1.2rem 0 0; }
   .podaci dt { font-size: 0.8rem; color: var(--tekst-2); }
   .podaci dd { margin: 0; }

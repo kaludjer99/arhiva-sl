@@ -36,6 +36,7 @@ Potrebna je prijava: `npx wrangler login`. Baza `arhiva-sl` je već upisana u `w
 
 1. Lozinka, jednom: `npx wrangler pages secret put DEMO_PASSWORD`
 2. Podaci: `npm run seed -- --remote`. **Briše udaljenu bazu i puni je iznova.** Potrebno je kad se promeni šema ili `scripts/seed`.
+   Dopuna bez brisanja, za bazu napunjenu pre uvođenja ispravke zapisa: `npx wrangler d1 execute arhiva-sl --remote --file=db/dopuna-sednica-verzija.sql`. Pokreće se **pre** postavljanja novog koda.
 3. Aplikacija: `npm run deploy`
 
 ## Struktura

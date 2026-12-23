@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
-import { mozeDaVidiClanove, mozeDaVidiSadrzaj, mozeDaPotvrdi, mozeDaPovuce } from '../../../src/core/prava';
+import { mozeDaVidiClanove, mozeDaVidiSadrzaj, mozeDaIspravi, mozeDaPotvrdi, mozeDaPovuce } from '../../../src/core/prava';
+import { razlike, type ZapisSednice } from '../../../src/core/ispravka';
 import { proveriPromenuRoka } from '../../../src/core/cenzura';
 import { jedan, meta, sada, sve } from '../db';
 import { ucitaj, korisnickiDokument, imena, tela, mozeKorisnik, javno, procitajFajl, odgovorFajla } from '../katalog';
@@ -8,6 +9,7 @@ import { zvonce } from '../obavestenja';
 import { prijavljen, samoKorisnik } from '../sesija';
 import { uslovVidljivosti } from '../vidljivost';
 import { Greska, type App } from '../tipovi';
+import { procitajZapis } from '../zapis';
 
 export const arhiva = new Hono<App>();
 for (const p of ['/tela', '/tela/*', '/sednice/*', '/dokumenti/*']) arhiva.use(p, prijavljen);
@@ -99,6 +101,10 @@ arhiva.get('/sednice/:id', samoKorisnik, async (c) => {
                 WHERE n.objekat = 'sednica' AND n.objekat_id = ? ORDER BY n.vreme DESC`).bind(sid),
     db.prepare('SELECT COUNT(*) AS n FROM clanstvo WHERE telo_id = ? AND do IS NULL').bind(s.telo_id),
   ]);
+  const verzije = (await sve<{ broj: number; razlog: string | null; vreme: string; korisnik_id: number; zapis: string }>(db,
+    'SELECT broj, razlog, vreme, korisnik_id, zapis FROM sednica_verzija WHERE sednica_id = ? ORDER BY broj', sid))
+    .map((v) => ({ ...v, zapis: JSON.parse(v.zapis) as ZapisSednice }));
+  const mozeIspravka = mozeDaIspravi(ja, { teloId: s.telo_id, status: s.status, okacioId: s.okacio_id });
   const docs = (await ucitaj(db, 'sednica_id = ?', sid)).filter((u) => mozeKorisnik(ja, u));
   const [im, tl] = await Promise.all([imena(db), tela(db)]);
   if (s.status === 'objavljena') {
@@ -126,6 +132,10 @@ arhiva.get('/sednice/:id', samoKorisnik, async (c) => {
     })),
     dokumenti: docs.map((u) => korisnickiDokument(u, ja, im, tl)),
     neslaganja: (neslaganja.results as { korisnik_id: number; resio_id: number | null }[]).map((x) => ({ ...x, korisnik: im.get(x.korisnik_id), resio: x.resio_id ? im.get(x.resio_id) : null })),
+    verzije: verzije.map((v, i) => ({
+      broj: v.broj, razlog: v.razlog, vreme: v.vreme, korisnik: im.get(v.korisnik_id), izmene: i ? razlike(verzije[i - 1].zapis, v.zapis) : [],
+    })).reverse(),
+    ispravka: { moze: mozeIspravka, verzija: verzije.at(-1)?.broj ?? 1, zapis: mozeIspravka ? await procitajZapis(db, sid) : null },
     potvrda: {
       moze: mozeDaPotvrdi(ja, { teloId: s.telo_id, status: s.status, okacioId: s.okacio_id }, n) === null,
       razlog: mozeDaPotvrdi(ja, { teloId: s.telo_id, status: s.status, okacioId: s.okacio_id }, n),

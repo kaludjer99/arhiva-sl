@@ -20,7 +20,7 @@ describe('admin ne vidi sadržaj', () => {
 
     // D1 dozvoljava najviše 5 delova u UNION, pa jedan upit po koloni.
     const kolone = ['dokument.naslov', 'dokument.opis', 'dokument.povucen_razlog', 'tacka.naziv', 'tacka.opis', 'glasanje.predmet', 'cenzura_deo.oznaka',
-      'verzija.razlog', 'neslaganje.opis', 'neslaganje.napomena', 'sednica.razlog_vracanja'].map((x) => x.split('.'));
+      'verzija.razlog', 'neslaganje.opis', 'neslaganje.napomena', 'sednica.razlog_vracanja', 'sednica_verzija.razlog'].map((x) => x.split('.'));
     const nadjeno = await Promise.all(kolone.map(([tab, kol]) => o.redovi(`SELECT DISTINCT ${kol} AS x FROM ${tab}`)));
     const tajne = [...new Set(nadjeno.flat().map((r) => r.x as string | null).filter((x): x is string => !!x && x.length > 5))];
     expect(tajne.length).toBeGreaterThan(80);

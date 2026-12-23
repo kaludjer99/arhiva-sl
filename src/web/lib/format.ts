@@ -59,6 +59,7 @@ export const AKCIJA: Record<string, string> = {
   kacenje: 'Качење', potvrda_objave: 'Потврда објаве', vracanje_na_doradu: 'Враћање на дораду', ponovno_slanje: 'Поновно слање', nacrt_sacuvan: 'Нацрт сачуван',
   nova_verzija: 'Нова верзија', promena_statusa_odluke: 'Статус одлуке', povlacenje_dokumenta: 'Повлачење документа',
   promena_roka_cenzure: 'Промена рока цензуре', cenzura_istekla: 'Цензура истекла',
+  ispravka_zapisa: 'Исправка записа',
   prijava_neslaganja: 'Пријава неслагања', neslaganje_reseno: 'Неслагање решено',
   clanstvo_dodat: 'Члан додат', clanstvo_uklonjen: 'Члан уклоњен', nalog_deaktiviran: 'Налог деактивиран',
   nalog_napravljen: 'Налог направљен', telo_napravljeno: 'Тело направљено', telo_ugaseno: 'Тело угашено',

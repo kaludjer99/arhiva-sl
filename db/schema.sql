@@ -109,6 +109,19 @@ CREATE TABLE glas (
   glas TEXT NOT NULL CHECK (glas IN ('za', 'protiv', 'uzdrzan', 'nije_glasao'))
 );
 
+-- Verzije ručno unetog zapisa sednice (samo dodavanje). Tekuće stanje je u sednica/tacka/glasanje/glas;
+-- ovde je ceo zapis svake verzije kao JSON (src/core/ispravka.ts). Dok nema ispravke, nema ni redova.
+CREATE TABLE sednica_verzija (
+  id INTEGER PRIMARY KEY,
+  sednica_id INTEGER NOT NULL REFERENCES sednica(id),
+  broj INTEGER NOT NULL,
+  razlog TEXT,
+  vreme TEXT NOT NULL,
+  korisnik_id INTEGER NOT NULL REFERENCES korisnik(id),
+  zapis TEXT NOT NULL,
+  UNIQUE (sednica_id, broj)
+);
+
 -- PROTOTIP: fajlovi su u D1, podeljeni na delove (D1 ograničava jednu SQL naredbu na 100 KB).
 -- U produkciji: šifrovani u S3 sa Object Lock (docs/PRODUKCIJA.md).
 CREATE TABLE fajl (

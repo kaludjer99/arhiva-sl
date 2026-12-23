@@ -105,6 +105,11 @@ export function mozeDaPovuce(a: Akter, d: { okacioId: number; status: StatusObja
   return d.povucen ? 'vec_povucen' : null;
 }
 
+/** Ispravka unetog zapisa: samo kačilac, samo objavljena sednica. Potvrda drugog člana nije potrebna (odluka vlasnika projekta). */
+export function mozeDaIspravi(a: Akter, o: ObjekatObjave): boolean {
+  return mozeDaRadi(a) && a.uloga === 'korisnik' && a.id === o.okacioId && o.status === 'objavljena';
+}
+
 /** Prijava neslaganja: bilo koji korisnik koji vidi objekat. */
 export function mozeDaPrijaviNeslaganje(a: Akter, o: ObjekatObjave): boolean {
   return mozeDaVidiSadrzaj(a, o) && o.status === 'objavljena';

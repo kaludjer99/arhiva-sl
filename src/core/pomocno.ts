@@ -87,6 +87,23 @@ export function pocetakDana(dan: string, pomeraj = 0): string {
   return new Date(ponoc).toISOString();
 }
 
+/** Vreme po Beogradu za <input type="datetime-local">: YYYY-MM-DDTHH:mm. */
+export function lokalnoVreme(iso: string): string {
+  const p = delovi(iso);
+  return `${lokalniDan(iso)}T${p.hour}:${p.minute}`;
+}
+
+/** Obrnuto od lokalnoVreme; prazno ako unos nije ispravan. */
+export function lokalnoUIso(s: string): string {
+  const ms = Date.parse(`${s}:00.000Z`);
+  if (Number.isNaN(ms)) return '';
+  for (const sati of [2, 1]) {
+    const iso = new Date(ms - sati * 3600_000).toISOString();
+    if (lokalnoVreme(iso) === s) return iso;
+  }
+  return new Date(ms - 3600_000).toISOString();
+}
+
 export function lokalniSat(iso: string): number {
   return Number(delovi(iso).hour);
 }
